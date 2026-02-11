@@ -1,0 +1,131 @@
+extends Node3D
+
+@export var primary_screen: SubViewport
+@export var screen_camera: Camera3D
+@export var screen_display_mesh: MeshInstance3D
+@export var debug_mouse_dot: ColorRect
+@export var debug_draw_mouse: bool = false
+@export var screen_raycast_curvature_adjust_x: float = 0.0
+@export var screen_raycast_curvature_adjust_y: float = 0.0
+
+func _process(_delta: float) -> void:
+	if primary_screen == null:
+		return
+	
+	# Get mouse position in the main viewport (1440x1200 or whatever window size)
+	var main_viewport = get_viewport()
+	var mouse_pos = main_viewport.get_mouse_position()
+	var main_viewport_size = main_viewport.get_visible_rect().size
+	
+	# Clamp mouse to viewport bounds (allows mouse anywhere on monitor to map to window)
+	mouse_pos.x = clamp(mouse_pos.x, 0.0, main_viewport_size.x)
+	mouse_pos.y = clamp(mouse_pos.y, 0.0, main_viewport_size.y)
+	
+	# Update debug dot in main viewport space
+	if debug_mouse_dot != null:
+		debug_mouse_dot.visible = debug_draw_mouse
+		if debug_draw_mouse:
+			debug_mouse_dot.position = mouse_pos - (debug_mouse_dot.size * 0.5)
+
+	# Raycast from camera to the TV screen to get UV coordinates
+	var screen_uv = _raycast_to_screen(mouse_pos)
+	if screen_uv == null:
+		return
+
+	var primary_screen_size = primary_screen.size
+	var scaled_mouse_pos = Vector2(
+		screen_uv.x * primary_screen_size.x,
+		screen_uv.y * primary_screen_size.y
+	)
+
+	# Pass the mapped position to primary_screen
+	primary_screen.set_mouse_position(scaled_mouse_pos)
+
+func _raycast_to_screen(mouse_pos: Vector2) -> Variant:
+	"""Raycast from main camera through mouse position to TV screen collision.
+	Returns UV coordinates (0-1) if hit, null otherwise."""
+	if screen_camera == null or screen_display_mesh == null:
+		return null
+	
+	# Get ray from camera through mouse position in main viewport
+	var ray_origin = screen_camera.project_ray_origin(mouse_pos)
+	var ray_direction = screen_camera.project_ray_normal(mouse_pos)
+	var ray_end = ray_origin + ray_direction * 1000.0
+	
+	# Raycast using physics
+	var space_state = get_world_3d().direct_space_state
+	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_end)
+	var result = space_state.intersect_ray(query)
+	
+	if result.is_empty():
+		return null
+	
+	var hit_position = result.get("position")
+	var collider = result.get("collider")
+
+	if hit_position == null or collider == null:
+		return null
+
+	# Ignore hits that are not part of the screen display mesh hierarchy.
+	if not _is_screen_collider(collider):
+		return null
+	
+	# Find the CollisionShape3D that was hit to get proper dimensions
+	var collision_shape: CollisionShape3D = null
+	var current = collider
+	while current != null:
+		if current is CollisionShape3D:
+			collision_shape = current
+			break
+		# Check children
+		for child in current.get_children():
+			if child is CollisionShape3D:
+				collision_shape = child
+				break
+		if collision_shape != null:
+			break
+		current = current.get_parent()
+	
+	if collision_shape == null or collision_shape.shape == null:
+		return null
+	
+	# Get the collision shape's dimensions (assuming BoxShape3D)
+	var shape_size = Vector3.ZERO
+	if collision_shape.shape is BoxShape3D:
+		shape_size = collision_shape.shape.size
+	else:
+		return null
+	
+	# Convert hit position to local coordinates relative to the collision shape
+	var local_hit = collision_shape.to_local(hit_position)
+	
+	# Convert to UV coordinates (0-1)
+	# Box collision is centered at origin, so we need to map from [-size/2, size/2] to [0, 1]
+	var u = (local_hit.x + shape_size.x * 0.5) / shape_size.x
+	var v = 1.0 - ((local_hit.y + shape_size.y * 0.5) / shape_size.y)
+	
+	# Apply curvature compensation independently for X and Y
+	# Curved screens cause different distortion on different axes
+	if screen_raycast_curvature_adjust_x > 0.0:
+		var u_dist_from_center = abs(u - 0.5)
+		var adjustment_factor = 1.0 - (screen_raycast_curvature_adjust_x * u_dist_from_center)
+		u = 0.5 + (u - 0.5) * adjustment_factor
+	
+	if screen_raycast_curvature_adjust_y > 0.0:
+		var v_dist_from_center = abs(v - 0.5)
+		var adjustment_factor = 1.0 - (screen_raycast_curvature_adjust_y * v_dist_from_center)
+		v = 0.5 + (v - 0.5) * adjustment_factor
+	
+	# Clamp to valid range
+	u = clamp(u, 0.0, 1.0)
+	v = clamp(v, 0.0, 1.0)
+	
+	return Vector2(u, v)
+
+func _is_screen_collider(node: Node) -> bool:
+	var current: Node = node
+	while current != null:
+		if current == screen_display_mesh:
+			return true
+		current = current.get_parent()
+	return false

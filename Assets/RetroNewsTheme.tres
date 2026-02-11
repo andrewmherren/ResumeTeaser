@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3 uid="uid://ja6v8c2jtxjo"]
+
+[ext_resource type="FontFile" uid="uid://pn6jy6stf8pc" path="res://Assets/Oswald-VariableFont_wght.ttf" id="1_oxqtt"]
+
+[resource]
+default_font = ExtResource("1_oxqtt")
+default_font_size = 26

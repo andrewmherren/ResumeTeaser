@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://chxx6kbxq16s7"]
+
+[ext_resource type="PackedScene" uid="uid://tvcuenbopvoy" path="res://2DScreen/Presents/production_scene.tscn" id="1_7j1rh"]
+
+[node name="2DScene" type="SubViewport" unique_id=1762431720]
+render_target_update_mode = 4
+
+[node name="ProductionScene" parent="." unique_id=1572436878 instance=ExtResource("1_7j1rh")]

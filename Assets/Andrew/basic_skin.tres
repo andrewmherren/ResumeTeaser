@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bqwiw36o4q0fn"]
+
+[ext_resource type="Texture2D" uid="uid://1rwcketrbxtp" path="res://Assets/Andrew/export/andrew_out_MID_MI_Face_Skin_Baked_LOD1_VT_0_Face_BaseColor.png" id="1_uh7f6"]
+
+[resource]
+shading_mode = 0
+albedo_texture = ExtResource("1_uh7f6")

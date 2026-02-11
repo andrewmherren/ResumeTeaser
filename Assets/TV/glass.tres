@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://csjpb5v047w8u"]
+
+[resource]
+transparency = 1
+blend_mode = 4
+albedo_color = Color(0.0627451, 0.0627451, 0.0627451, 0.69411767)
+metallic_specular = 0.8
+roughness = 0.1
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 0.05
+refraction_enabled = true
+refraction_scale = 1.0

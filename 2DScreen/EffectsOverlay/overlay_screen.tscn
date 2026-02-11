@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://dyynttk5an33n"]
+
+[ext_resource type="Shader" uid="uid://clkcxoyrsl180" path="res://2DScreen/EffectsOverlay/retro_effects.gdshader" id="1_13gpn"]
+[ext_resource type="Texture2D" uid="uid://c3jljspbtryip" path="res://2DScreen/EffectsOverlay/1x1_white.png" id="2_13gpn"]
+[ext_resource type="Shader" uid="uid://jcta5rhob40k" path="res://2DScreen/EffectsOverlay/retro_glitches.gdshader" id="3_g5sxs"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lqyfx"]
+shader = ExtResource("1_13gpn")
+shader_parameter/static_strength = 0.0
+shader_parameter/banding_strength = 0.0
+shader_parameter/glitch_strength = 0.0
+shader_parameter/band_count = 5.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fnmef"]
+shader = ExtResource("3_g5sxs")
+shader_parameter/band_active = true
+shader_parameter/band_y = 0.645
+shader_parameter/band_height = 0.23
+shader_parameter/band_strength = 1.1
+shader_parameter/tear_active = true
+shader_parameter/tear_y = 0.345
+shader_parameter/tear_height = 0.035
+shader_parameter/tear_offset = 0.075
+shader_parameter/hold_active = false
+shader_parameter/hold_offset = 0.1
+shader_parameter/burst_active = true
+shader_parameter/burst_strength = 0.5
+
+[node name="OverlayScreen" type="SubViewport" unique_id=2119502917]
+transparent_bg = true
+render_target_update_mode = 4
+
+[node name="Control" type="Node2D" parent="." unique_id=1337800473]
+
+[node name="TextureRect" type="TextureRect" parent="Control" unique_id=1847969375]
+material = SubResource("ShaderMaterial_lqyfx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -0.5
+offset_top = -0.5
+offset_right = 511.5
+offset_bottom = 511.5
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_13gpn")
+
+[node name="TextureRect2" type="TextureRect" parent="Control" unique_id=1882033313]
+material = SubResource("ShaderMaterial_fnmef")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1.0
+offset_top = -1.0
+offset_right = 511.0
+offset_bottom = 511.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_13gpn")

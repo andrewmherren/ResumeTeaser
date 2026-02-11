@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://b15qnm0xyvvkg"]
+
+[node name="DisplayBoardCanvas" type="CanvasLayer" unique_id=1496161628]
+
+[node name="Panel" type="Panel" parent="." unique_id=1092479482]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=2056543193]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 250
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_bottom = 100
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=2118698688]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=2075313927]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "System Architect"
+
+[node name="Label2" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=1523454978]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "AWS"
+
+[node name="Label3" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=1956358324]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Pragmatist"
+
+[node name="Label4" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=819976345]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Generalist"
+
+[node name="Label5" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=2114558343]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Scale"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer" unique_id=1926920458]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Label6" type="Label" parent="Panel/MarginContainer/VBoxContainer/HBoxContainer" unique_id=759835237]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Play a game?"
