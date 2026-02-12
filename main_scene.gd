@@ -3,29 +3,30 @@ extends Node3D
 @export var primary_screen: SubViewport
 @export var screen_camera: Camera3D
 @export var screen_display_mesh: MeshInstance3D
-@export var debug_mouse_dot: ColorRect
-@export var debug_draw_mouse: bool = false
 @export var screen_raycast_curvature_adjust_x: float = 0.0
 @export var screen_raycast_curvature_adjust_y: float = 0.0
 
+var main_viewport: Viewport
+var main_viewport_size: Vector2
+var can_set_mouse_position: bool = false
+
+func _ready() -> void:
+	main_viewport = get_viewport()
+	main_viewport_size = main_viewport.get_visible_rect().size
+	
+	if primary_screen != null:
+		can_set_mouse_position = primary_screen.has_method("set_mouse_position")
+
 func _process(_delta: float) -> void:
-	if primary_screen == null:
+	if not can_set_mouse_position:
 		return
 	
 	# Get mouse position in the main viewport (1440x1200 or whatever window size)
-	var main_viewport = get_viewport()
 	var mouse_pos = main_viewport.get_mouse_position()
-	var main_viewport_size = main_viewport.get_visible_rect().size
 	
 	# Clamp mouse to viewport bounds (allows mouse anywhere on monitor to map to window)
 	mouse_pos.x = clamp(mouse_pos.x, 0.0, main_viewport_size.x)
 	mouse_pos.y = clamp(mouse_pos.y, 0.0, main_viewport_size.y)
-	
-	# Update debug dot in main viewport space
-	if debug_mouse_dot != null:
-		debug_mouse_dot.visible = debug_draw_mouse
-		if debug_draw_mouse:
-			debug_mouse_dot.position = mouse_pos - (debug_mouse_dot.size * 0.5)
 
 	# Raycast from camera to the TV screen to get UV coordinates
 	var screen_uv = _raycast_to_screen(mouse_pos)
@@ -89,7 +90,7 @@ func _raycast_to_screen(mouse_pos: Vector2) -> Variant:
 	if collision_shape == null or collision_shape.shape == null:
 		return null
 	
-	# Get the collision shape's dimensions (assuming BoxShape3D)
+	# Get the collision shape's dimensions
 	var shape_size = Vector3.ZERO
 	if collision_shape.shape is BoxShape3D:
 		shape_size = collision_shape.shape.size

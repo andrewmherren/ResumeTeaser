@@ -3,7 +3,6 @@ extends SubViewport
 @export var scene_camera: Camera3D
 @export var mouse_target_marker: Marker3D
 @export var point_at_marker: Marker3D # For arm IK - lerps between zone markers
-@export var enable_zone_system: bool = true
 @export var zones_config: Array[Zone] = []
 @export var lerp_duration: float = 0.5
 @export var target_distance: float = 2.0
@@ -34,17 +33,16 @@ func _ready() -> void:
 	if mouse_target_marker != null:
 		target_plane_origin = mouse_target_marker.global_position
 	
-	if enable_zone_system:
-		# Ensure all zone rects are up to date
-		for zone in zones_config:
-			zone.update_rect()
-		
-		# Setup debug visualization if enabled
-		if debug_zone_visualization:
-			_setup_debug_visualization()
+	# Ensure all zone rects are up to date
+	for zone in zones_config:
+		zone.update_rect()
+	
+	# Setup debug visualization if enabled
+	if debug_zone_visualization:
+		_setup_debug_visualization()
 
 func _process(delta: float) -> void:
-	if enable_zone_system and lerp_progress < 1.0 and point_at_marker != null:
+	if lerp_progress < 1.0 and point_at_marker != null:
 		lerp_progress += delta / lerp_duration
 		if current_zone != null:
 			var target_marker = current_zone.get_target_marker(self )
@@ -60,35 +58,31 @@ func _find_zone_for_viewport_pos(viewport_pos: Vector2) -> Zone:
 	return null
 
 func set_mouse_viewport_pos(viewport_pos: Vector2) -> void:
+	"""Main entry point for mouse viewport position updates"""
 	if scene_camera == null or mouse_target_marker == null:
 		return
 	
 	last_mouse_viewport_pos = viewport_pos
 	
-	# Debug mouse coordinates
-	if debug_mouse_coords:
-		debug_frame_count += 1
-		if debug_frame_count >= 60:
-			print("=== 3DSCENE DEBUG ===")
-			print("Received viewport_pos from PrimaryScreen: ", viewport_pos)
-			print("SubViewport size: ", size)
-			print("Target plane origin: ", target_plane_origin)
-			debug_frame_count = 0
-	
-	# Check for zone changes if zone system is enabled
-	if enable_zone_system:
-		var new_zone = _find_zone_for_viewport_pos(viewport_pos)
-		if new_zone != current_zone:
-			current_zone = new_zone
-			if current_zone != null and point_at_marker != null:
-				var target_marker = current_zone.get_target_marker(self )
-				if target_marker != null:
-					# Start lerp to the new zone's marker for arm pointing
-					lerp_start_transform = point_at_marker.global_transform
-					lerp_target_transform = target_marker.global_transform
-					lerp_progress = 0.0
-					print("Zone changed to: ", current_zone.zone_name)
-	
+	_update_zone_and_arm_marker(viewport_pos)
+	_update_head_target_marker(viewport_pos)
+
+func _update_zone_and_arm_marker(viewport_pos: Vector2) -> void:
+	"""Handle 2D zone detection for discrete arm pointing"""
+	var new_zone = _find_zone_for_viewport_pos(viewport_pos)
+	if new_zone != current_zone:
+		current_zone = new_zone
+		if current_zone != null and point_at_marker != null:
+			var target_marker = current_zone.get_target_marker(self )
+			if target_marker != null:
+				# Start lerp to the new zone's marker for arm pointing
+				lerp_start_transform = point_at_marker.global_transform
+				lerp_target_transform = target_marker.global_transform
+				lerp_progress = 0.0
+				print("Zone changed to: ", current_zone.zone_name)
+
+func _update_head_target_marker(viewport_pos: Vector2) -> void:
+	"""Handle raycasting for continuous head/eye tracking"""
 	# Get the ray from camera through mouse position
 	var ray_origin = scene_camera.project_ray_origin(viewport_pos)
 	var ray_direction = scene_camera.project_ray_normal(viewport_pos)
@@ -110,7 +104,7 @@ func set_mouse_viewport_pos(viewport_pos: Vector2) -> void:
 	
 	# Debug visualization
 	if debug_zone_visualization:
-		_update_debug_visualization(viewport_pos, target_position, ray_origin, ray_direction)
+		_update_debug_visualization(viewport_pos, ray_origin, ray_direction)
 	elif debug_mouse_coords:
 		debug_frame_count += 1
 		if debug_frame_count >= 60:
@@ -129,7 +123,7 @@ func _setup_debug_visualization() -> void:
 		add_child(mesh_instance)
 		debug_zone_meshes.append(mesh_instance)
 
-func _update_debug_visualization(viewport_pos: Vector2, world_pos: Vector3, _ray_origin: Vector3, _ray_direction: Vector3) -> void:
+func _update_debug_visualization(viewport_pos: Vector2, _ray_origin: Vector3, _ray_direction: Vector3) -> void:
 	# Update zone rectangle visualizations
 	if debug_zone_meshes.size() != zones_config.size():
 		return
@@ -166,15 +160,6 @@ func _update_debug_visualization(viewport_pos: Vector2, world_pos: Vector3, _ray
 			material.albedo_color = Color(1, 1, 0, 0.5) # Yellow with transparency
 		# Solid material is sufficient for zone outlines at this stage.
 		mesh_instance.set_material_override(material)
-		
-		# Debug: Print zone corner positions every 60 frames
-		debug_frame_count += 1
-		if debug_frame_count >= 60 and i == 0:
-			print("=== Frame Debug ===")
-			print("Mouse viewport pos: ", viewport_pos)
-			print("Mouse world pos: ", world_pos)
-			for j in range(4):
-				print("  Zone corner ", j, " viewport: ", corners_viewport[j], " world: ", corners_world[j])
 
 func _viewport_to_world(viewport_pos: Vector2) -> Vector3:
 	"""Convert a viewport position to world space on the target plane"""

@@ -1,9 +1,9 @@
 [gd_scene format=4 uid="uid://wn5fje83oi4h"]
 
 [ext_resource type="Script" uid="uid://bco6adc4kwee" path="res://3DScreen/3d_scene.gd" id="1_dhqid"]
-[ext_resource type="PackedScene" uid="uid://bsd753xf24y02" path="res://Assets/Andrew/andrew.tscn" id="2_4w0x1"]
 [ext_resource type="Script" uid="uid://mb2ktiul073c" path="res://3DScreen/zone.gd" id="2_d478p"]
 [ext_resource type="PackedScene" uid="uid://b15qnm0xyvvkg" path="res://2DScreen/DisplayBoard/display_board.tscn" id="3_fohcq"]
+[ext_resource type="PackedScene" uid="uid://ieq4um1w3dcq" path="res://Assets/Andrew/andrew.tscn" id="4_emcy1"]
 
 [sub_resource type="Resource" id="Resource_emcy1"]
 script = ExtResource("2_d478p")
@@ -25,6 +25,7 @@ target_marker_path = NodePath("Marker2")
 
 [sub_resource type="Resource" id="Resource_6bhet"]
 script = ExtResource("2_d478p")
+zone_name = "Zone3"
 x = 230
 y = 227
 width = 225
@@ -33,6 +34,7 @@ target_marker_path = NodePath("Marker3")
 
 [sub_resource type="Resource" id="Resource_7oyp0"]
 script = ExtResource("2_d478p")
+zone_name = "Zone4"
 x = 230
 y = 285
 width = 225
@@ -41,6 +43,7 @@ target_marker_path = NodePath("Marker4")
 
 [sub_resource type="Resource" id="Resource_ebsd4"]
 script = ExtResource("2_d478p")
+zone_name = "Zone5"
 x = 230
 y = 345
 width = 225
@@ -49,6 +52,7 @@ target_marker_path = NodePath("Marker5")
 
 [sub_resource type="Resource" id="Resource_3y3r0"]
 script = ExtResource("2_d478p")
+zone_name = "Zone6"
 x = 315
 y = 395
 width = 80
@@ -277,15 +281,16 @@ scene_camera = NodePath("Camera3D")
 mouse_target_marker = NodePath("AndrewLookAtTarget")
 point_at_marker = NodePath("PointAtTarget")
 zones_config = Array[ExtResource("2_d478p")]([SubResource("Resource_emcy1"), SubResource("Resource_d478p"), SubResource("Resource_6bhet"), SubResource("Resource_7oyp0"), SubResource("Resource_ebsd4"), SubResource("Resource_3y3r0")])
+debug_zone_visualization = false
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=349433850]
 transform = Transform3D(0.9960741, -0.004516159, -0.088408515, 0.0052161585, 0.9999569, 0.007688352, 0.08836997, -0.008119321, 0.99605465, 0.38130295, 1.3707776, 1.1542549)
 current = true
 
-[node name="Andrew" parent="." unique_id=1306107187 instance=ExtResource("2_4w0x1")]
+[node name="Andrew" parent="." unique_id=408715666 node_paths=PackedStringArray("look_at_target", "left_arm_track_target") instance=ExtResource("4_emcy1")]
 transform = Transform3D(0.802349, 0, 0.5968552, 0, 1, 0, -0.5968552, 0, 0.802349, 0, 0, 0.15277958)
 look_at_target = NodePath("../AndrewLookAtTarget")
-pointer_target = NodePath("../PointAtTarget")
+left_arm_track_target = NodePath("../PointAtTarget")
 
 [node name="AndrewLookAtTarget" type="Marker3D" parent="." unique_id=831579786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.91871965, 0.7761359, 0.8795545)

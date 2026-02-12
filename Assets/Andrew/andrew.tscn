@@ -1,9 +1,9 @@
-[gd_scene format=4 uid="uid://bsd753xf24y02"]
+[gd_scene format=4 uid="uid://ieq4um1w3dcq"]
 
-[ext_resource type="Script" uid="uid://c78yelx6cj5jq" path="res://Assets/Andrew/andrew.gd" id="1_gdg81"]
-[ext_resource type="Material" uid="uid://kgvxidr5qxr5" path="res://Assets/Andrew/manual_temp_hair.tres" id="2_3gumg"]
-[ext_resource type="Material" uid="uid://bqwiw36o4q0fn" path="res://Assets/Andrew/basic_skin.tres" id="3_8hai6"]
-[ext_resource type="Texture2D" uid="uid://c6ut6gutxmyje" path="res://Assets/Andrew/export/andrew_out_MI_EyeR_Baked_Face_BaseColor.png" id="4_3tb5d"]
+[ext_resource type="Script" uid="uid://b1l01cmuujirv" path="res://Assets/Andrew/character.gd" id="1_kpega"]
+[ext_resource type="Material" uid="uid://kgvxidr5qxr5" path="res://Assets/Andrew/manual_temp_hair.tres" id="2_7oqxd"]
+[ext_resource type="Material" uid="uid://bqwiw36o4q0fn" path="res://Assets/Andrew/basic_skin.tres" id="3_uhl0n"]
+[ext_resource type="Texture2D" uid="uid://c6ut6gutxmyje" path="res://Assets/Andrew/export/andrew_out_MI_EyeR_Baked_Face_BaseColor.png" id="4_1bew1"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_k67ro"]
 load_path = "res://.godot/imported/andrew_out_WorldGridMaterial_BaseColor.png-d4b557231b6ed122850b30a4d723ea70.s3tc.ctex"
@@ -2966,11 +2966,11 @@ blend_shape_mode = 0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xcm6r"]
 shading_mode = 0
-albedo_texture = ExtResource("4_3tb5d")
+albedo_texture = ExtResource("4_1bew1")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c2mw8"]
 shading_mode = 0
-albedo_texture = ExtResource("4_3tb5d")
+albedo_texture = ExtResource("4_1bew1")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fklnw"]
 resource_name = "WorldGridMaterial"
@@ -5214,8 +5214,20 @@ bind/341/name = &"thigh_fwd_lwr_l"
 bind/341/bone = -1
 bind/341/pose = Transform3D(-59.072556, 998.26654, -0.5260032, 145.89322, 9.154402, 989.27094, 987.5481, 58.361294, -146.17917, -945.02386, -115.911514, -140.22412)
 
-[node name="Andrew" type="Node3D" unique_id=1306107187]
-script = ExtResource("1_gdg81")
+[node name="Andrew" type="Node3D" unique_id=1306107187 node_paths=PackedStringArray("body_skeleton", "look_at_modifier_3d", "left_arm_ik", "right_arm_ik", "left_leg_ik", "right_leg_ik", "left_arm_ik_target", "right_arm_ik_target", "left_leg_ik_target", "right_leg_ik_target", "pointer_target", "look_at_target")]
+script = ExtResource("1_kpega")
+body_skeleton = NodePath("Body/Skeleton3D")
+look_at_modifier_3d = NodePath("Body/Face/Skeleton3D/LookAtModifier3D")
+left_arm_ik = NodePath("Body/Skeleton3D/LeftArmIK")
+right_arm_ik = NodePath("Body/Skeleton3D/RightArmIK")
+left_leg_ik = NodePath("Body/Skeleton3D/LeftLegIK")
+right_leg_ik = NodePath("Body/Skeleton3D/RightLegIK")
+left_arm_ik_target = NodePath("PointerTarget/CSGCylinder3D/LeftArmIKTarget")
+right_arm_ik_target = NodePath("Body/Skeleton3D/RightArmIKTarget")
+left_leg_ik_target = NodePath("Body/Skeleton3D/LeftLegIKTarget")
+right_leg_ik_target = NodePath("Body/Skeleton3D/RightLegIKPole")
+pointer_target = NodePath("PointerTarget")
+look_at_target = NodePath("Body/Face/Skeleton3D/LookAtIKTarget")
 
 [node name="Body" type="Node3D" parent="." unique_id=124688691]
 transform = Transform3D(0.0009999871, 0, 0, 0, 0.0009999871, 0, 0, 0, 0.0009999871, 0, 0, 0)
@@ -11394,19 +11406,19 @@ transform = Transform3D(1, -6.9450785e-08, 1.2333827e-07, -1.2333828e-07, -7.152
 mesh = SubResource("ArrayMesh_j5ike")
 skin = SubResource("Skin_tigw8")
 skeleton = NodePath("..")
-surface_material_override/0 = ExtResource("2_3gumg")
+surface_material_override/0 = ExtResource("2_7oqxd")
 
 [node name="Eyebrows_M_Wide_CardsMesh_Group0_LOD0" type="MeshInstance3D" parent="Body/Face/Skeleton3D" unique_id=1804455563]
 mesh = SubResource("ArrayMesh_ghh0y")
 skin = SubResource("Skin_tigw8")
 skeleton = NodePath("..")
-surface_material_override/0 = ExtResource("2_3gumg")
+surface_material_override/0 = ExtResource("2_7oqxd")
 
 [node name="Face_001" type="MeshInstance3D" parent="Body/Face/Skeleton3D" unique_id=284749041]
 mesh = SubResource("ArrayMesh_v4ohj")
 skin = SubResource("Skin_tigw8")
 skeleton = NodePath("..")
-surface_material_override/0 = ExtResource("3_8hai6")
+surface_material_override/0 = ExtResource("3_uhl0n")
 surface_material_override/3 = SubResource("StandardMaterial3D_xcm6r")
 surface_material_override/4 = SubResource("StandardMaterial3D_c2mw8")
 
@@ -11414,13 +11426,13 @@ surface_material_override/4 = SubResource("StandardMaterial3D_c2mw8")
 mesh = SubResource("ArrayMesh_27irr")
 skin = SubResource("Skin_tigw8")
 skeleton = NodePath("..")
-surface_material_override/0 = ExtResource("2_3gumg")
+surface_material_override/0 = ExtResource("2_7oqxd")
 
 [node name="Mustache_L_Full_CardsMesh_Group0_LOD0" type="MeshInstance3D" parent="Body/Face/Skeleton3D" unique_id=851384755]
 mesh = SubResource("ArrayMesh_umr5a")
 skin = SubResource("Skin_tigw8")
 skeleton = NodePath("..")
-surface_material_override/0 = ExtResource("2_3gumg")
+surface_material_override/0 = ExtResource("2_7oqxd")
 
 [node name="LookAtIKTarget" type="Marker3D" parent="Body/Face/Skeleton3D" unique_id=98664869]
 transform = Transform3D(0.9999988, 0, 0, 0, 0.9999988, 0, 0, 0, 0.9999988, 24.014479, 1604.849, 407.2297)
@@ -13830,7 +13842,7 @@ bones/341/scale = Vector3(1, 1.0000002, 1.0000002)
 mesh = SubResource("ArrayMesh_31l1g")
 skin = SubResource("Skin_3x3ak")
 skeleton = NodePath("..")
-surface_material_override/0 = ExtResource("3_8hai6")
+surface_material_override/0 = ExtResource("3_uhl0n")
 
 [node name="MetaHumanIdentity_Andrew_Outfits" type="MeshInstance3D" parent="Body/Skeleton3D" unique_id=961678308]
 transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0)
