@@ -273,13 +273,14 @@ viewport_path = NodePath("DisplayBoardViewport")
 resource_local_to_scene = true
 albedo_texture = SubResource("ViewportTexture_4w0x1")
 
-[node name="3DScene" type="SubViewport" unique_id=2119502917 node_paths=PackedStringArray("scene_camera", "mouse_target_marker", "point_at_marker")]
+[node name="3DScene" type="SubViewport" unique_id=2119502917 node_paths=PackedStringArray("scene_camera", "mouse_target_marker", "point_at_marker", "default_pointer_target")]
 msaa_3d = 1
 render_target_update_mode = 4
 script = ExtResource("1_dhqid")
 scene_camera = NodePath("Camera3D")
 mouse_target_marker = NodePath("AndrewLookAtTarget")
 point_at_marker = NodePath("PointAtTarget")
+default_pointer_target = NodePath("DefaultMarker")
 zones_config = Array[ExtResource("2_d478p")]([SubResource("Resource_emcy1"), SubResource("Resource_d478p"), SubResource("Resource_6bhet"), SubResource("Resource_7oyp0"), SubResource("Resource_ebsd4"), SubResource("Resource_3y3r0")])
 debug_zone_visualization = false
 
@@ -296,7 +297,10 @@ left_arm_track_target = NodePath("../PointAtTarget")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.91871965, 0.7761359, 0.8795545)
 
 [node name="PointAtTarget" type="Marker3D" parent="." unique_id=1425904597]
-transform = Transform3D(-0.3885452, 0.9214297, 0, -0.9214297, -0.3885452, 0, 0, 0, 1, 0.81213254, 0.62321204, 0.047775626)
+transform = Transform3D(-0.23423336, -0.9625492, 0.13650542, 0.7612093, -0.2689264, -0.59011775, 0.60472727, -0.034316063, 0.795693, -0.16534537, 0.864619, 0.2850941)
+
+[node name="DefaultMarker" type="Marker3D" parent="." unique_id=2067582160]
+transform = Transform3D(0.3952298, -0.85444295, -0.3372249, 0.6914464, 0.51841074, -0.50314224, 0.60472727, -0.034316123, 0.795693, -0.16534537, 1.2954713, 0.2850941)
 
 [node name="Marker1" type="Marker3D" parent="." unique_id=1752568793]
 transform = Transform3D(0.5851989, 0.35023433, 0.7313537, -0.5135413, 0.8580649, 0, -0.62754893, -0.3755803, 0.6819984, 0.687, 1.693, 0.047775626)
@@ -305,13 +309,13 @@ transform = Transform3D(0.5851989, 0.35023433, 0.7313537, -0.5135413, 0.8580649,
 transform = Transform3D(0.55591583, 0.3950688, 0.73135364, -0.57928115, 0.8151278, 6.03761e-09, -0.5961467, -0.42365938, 0.6819984, 0.587, 1.503, 0.047775626)
 
 [node name="Marker3" type="Marker3D" parent="." unique_id=1827766882]
-transform = Transform3D(0.14163671, 0.6918037, 0.7080583, -0.8656733, 0.43349686, -0.25038, -0.48015487, -0.57748413, 0.6602751, 0.722, 1.313, 0.047775626)
+transform = Transform3D(0.3538051, 0.597405, 0.7196729, -0.6561092, 0.7068929, -0.26424032, -0.6665902, -0.37869444, 0.6420653, 0.56772333, 1.344069, 0.047775626)
 
 [node name="Marker4" type="Marker3D" parent="." unique_id=958153291]
-transform = Transform3D(-0.060678743, 0.7035421, 0.7080583, -0.9531444, 0.16978092, -0.25038, -0.29636765, -0.6900745, 0.6602751, 0.762, 1.138, 0.047775626)
+transform = Transform3D(-0.060678743, 0.7035421, 0.7080583, -0.9531444, 0.16978092, -0.25038, -0.29636765, -0.6900745, 0.6602751, 0.762, 1.138, -0.03052923)
 
 [node name="Marker5" type="Marker3D" parent="." unique_id=532071333]
-transform = Transform3D(0.05889612, 0.6125256, 0.78825355, -0.99229944, -0.050267693, 0.11320321, 0.10896355, -0.7888507, 0.60484827, 0.652, 1.018, -0.077)
+transform = Transform3D(-0.26340097, 0.8859847, 0.3816425, -0.84281373, -0.018874196, -0.53787434, -0.4693453, -0.46333015, 0.7516916, 0.762, 0.97316813, 0.047775626)
 
 [node name="Marker6" type="Marker3D" parent="." unique_id=569020122]
 transform = Transform3D(-0.14354345, 0.8686958, 0.47409156, -0.9684953, -0.22181508, 0.11320321, 0.20349982, -0.44290584, 0.87316793, 0.817, 0.768, -0.077)

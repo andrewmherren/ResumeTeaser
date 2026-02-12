@@ -22,16 +22,24 @@ func _process(_delta: float) -> void:
 		return
 	
 	# Get mouse position in the main viewport (1440x1200 or whatever window size)
-	var mouse_pos = main_viewport.get_mouse_position()
+	var raw_mouse_pos = main_viewport.get_mouse_position()
 	
 	# Clamp mouse to viewport bounds (allows mouse anywhere on monitor to map to window)
-	mouse_pos.x = clamp(mouse_pos.x, 0.0, main_viewport_size.x)
-	mouse_pos.y = clamp(mouse_pos.y, 0.0, main_viewport_size.y)
+	var mouse_pos = Vector2(
+		clamp(raw_mouse_pos.x, 0.0, main_viewport_size.x),
+		clamp(raw_mouse_pos.y, 0.0, main_viewport_size.y)
+	)
 
 	# Raycast from camera to the TV screen to get UV coordinates
 	var screen_uv = _raycast_to_screen(mouse_pos)
+	
+	# If raycast failed (e.g., mouse at edges where collision shape doesn't cover),
+	# use direct viewport-to-UV mapping as fallback
 	if screen_uv == null:
-		return
+		screen_uv = Vector2(
+			mouse_pos.x / main_viewport_size.x,
+			mouse_pos.y / main_viewport_size.y
+		)
 
 	var primary_screen_size = primary_screen.size
 	var scaled_mouse_pos = Vector2(

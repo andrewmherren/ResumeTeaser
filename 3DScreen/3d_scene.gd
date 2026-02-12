@@ -3,6 +3,7 @@ extends SubViewport
 @export var scene_camera: Camera3D
 @export var mouse_target_marker: Marker3D
 @export var point_at_marker: Marker3D # For arm IK - lerps between zone markers
+@export var default_pointer_target: Node3D # Target position when not in any zone
 @export var zones_config: Array[Zone] = []
 @export var lerp_duration: float = 0.5
 @export var target_distance: float = 2.0
@@ -16,6 +17,7 @@ var current_zone: Zone = null
 var lerp_progress: float = 0.0
 var lerp_start_transform: Transform3D
 var lerp_target_transform: Transform3D
+var is_at_target: bool = true # Whether point_at_marker has reached its target
 var debug_raycast_marker: Node3D
 var debug_zone_meshes: Array[MeshInstance3D] = []
 
@@ -42,13 +44,15 @@ func _ready() -> void:
 		_setup_debug_visualization()
 
 func _process(delta: float) -> void:
-	if lerp_progress < 1.0 and point_at_marker != null:
+	if not is_at_target and point_at_marker != null:
 		lerp_progress += delta / lerp_duration
-		if current_zone != null:
-			var target_marker = current_zone.get_target_marker(self )
-			if target_marker != null:
-				var lerp_amount = clamp(lerp_progress, 0.0, 1.0)
-				point_at_marker.global_transform = lerp_start_transform.interpolate_with(lerp_target_transform, lerp_amount)
+		var lerp_amount = clamp(lerp_progress, 0.0, 1.0)
+		point_at_marker.global_transform = lerp_start_transform.interpolate_with(lerp_target_transform, lerp_amount)
+		
+		# Check if we've reached the target
+		if lerp_progress >= 1.0:
+			is_at_target = true
+			lerp_progress = 0.0
 
 func _find_zone_for_viewport_pos(viewport_pos: Vector2) -> Zone:
 	var pos_i = Vector2i(int(viewport_pos.x), int(viewport_pos.y))
@@ -70,16 +74,34 @@ func set_mouse_viewport_pos(viewport_pos: Vector2) -> void:
 func _update_zone_and_arm_marker(viewport_pos: Vector2) -> void:
 	"""Handle 2D zone detection for discrete arm pointing"""
 	var new_zone = _find_zone_for_viewport_pos(viewport_pos)
+	
+	# Update current zone and determine target
 	if new_zone != current_zone:
 		current_zone = new_zone
-		if current_zone != null and point_at_marker != null:
-			var target_marker = current_zone.get_target_marker(self )
-			if target_marker != null:
-				# Start lerp to the new zone's marker for arm pointing
+		print("Zone changed to: ", current_zone.zone_name if current_zone != null else "None")
+	
+	# Get the target marker - either from current zone or default
+	var target_marker: Node3D = null
+	if current_zone != null:
+		target_marker = current_zone.get_target_marker(self )
+	else:
+		target_marker = default_pointer_target
+	
+	# If we have a valid target, check if we need to start/continue lerping
+	if target_marker != null and point_at_marker != null:
+		var target_transform = target_marker.global_transform
+		
+		# If target changed or we're not at target yet, start/continue lerping
+		if target_transform != lerp_target_transform or not is_at_target:
+			if target_transform != lerp_target_transform:
+				# Target changed - start new lerp from current position
 				lerp_start_transform = point_at_marker.global_transform
-				lerp_target_transform = target_marker.global_transform
+				lerp_target_transform = target_transform
 				lerp_progress = 0.0
-				print("Zone changed to: ", current_zone.zone_name)
+				is_at_target = false
+			elif not is_at_target:
+				# Continue existing lerp (already being handled in _process)
+				pass
 
 func _update_head_target_marker(viewport_pos: Vector2) -> void:
 	"""Handle raycasting for continuous head/eye tracking"""
