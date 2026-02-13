@@ -14,8 +14,9 @@ viewport_path = NodePath("PrimaryScene")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cjuvx"]
 resource_local_to_scene = true
 shader = ExtResource("6_pv53j")
-shader_parameter/blur_strength = 1.0
+shader_parameter/blur_strength = 1.5
 shader_parameter/bw_amount = 1.0
+shader_parameter/fade = 0.0
 shader_parameter/v_drift_strength = 3.0
 shader_parameter/h_drift_strength = 1.0
 shader_parameter/drift_speed = 1.0
@@ -25,18 +26,20 @@ viewport_path = NodePath("2DScene")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bdbl8"]
 shader = ExtResource("6_pv53j")
-shader_parameter/blur_strength = 0.5
+shader_parameter/blur_strength = 1.0
 shader_parameter/bw_amount = 1.0
-shader_parameter/v_drift_strength = 3.0
-shader_parameter/h_drift_strength = 1.0
+shader_parameter/fade = 0.0
+shader_parameter/v_drift_strength = 0.75
+shader_parameter/h_drift_strength = 0.5
 shader_parameter/drift_speed = 1.0
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_cjuvx"]
 viewport_path = NodePath("3DScene")
 
-[node name="PostProcessScene" type="SubViewport" unique_id=1988241288 node_paths=PackedStringArray("screen_3d_texture_rect", "scene_3d_viewport")]
+[node name="PostProcessScene" type="SubViewport" unique_id=1988241288 node_paths=PackedStringArray("screen_2d_texture_rect", "screen_3d_texture_rect", "scene_3d_viewport")]
 render_target_update_mode = 4
 script = ExtResource("3_primsc")
+screen_2d_texture_rect = NodePath("PrimaryScene/2DSceneTexture")
 screen_3d_texture_rect = NodePath("PrimaryScene/3DSceneTexture")
 scene_3d_viewport = NodePath("3DScene")
 
@@ -55,20 +58,21 @@ texture = SubResource("ViewportTexture_bdbl8")
 
 [node name="2DScene" parent="." unique_id=1762431720 instance=ExtResource("2_eo1l0")]
 
-[node name="3DScene" parent="." unique_id=2119502917 instance=ExtResource("2_cjuvx")]
+[node name="3DScene" parent="." unique_id=2119502917 node_paths=PackedStringArray("primary_screen") instance=ExtResource("2_cjuvx")]
 own_world_3d = true
 transparent_bg = true
+primary_screen = NodePath("..")
 
 [node name="PrimaryScene" type="SubViewport" parent="." unique_id=796862963]
 
 [node name="2DSceneTexture" type="TextureRect" parent="PrimaryScene" unique_id=959846249]
-visible = false
 material = SubResource("ShaderMaterial_cjuvx")
 offset_right = 512.0
 offset_bottom = 512.0
 texture = SubResource("ViewportTexture_eo1l0")
 
 [node name="3DSceneTexture" type="TextureRect" parent="PrimaryScene" unique_id=1927195294]
+visible = false
 material = SubResource("ShaderMaterial_bdbl8")
 offset_right = 512.0
 offset_bottom = 512.0

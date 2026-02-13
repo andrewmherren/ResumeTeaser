@@ -1,5 +1,6 @@
 extends SubViewport
 
+@export var primary_screen: Node # Reference to primary_screen for scene switching
 @export var scene_camera: Camera3D
 @export var mouse_target_marker: Marker3D
 @export var point_at_marker: Marker3D # For arm IK - lerps between zone markers
@@ -70,6 +71,48 @@ func set_mouse_viewport_pos(viewport_pos: Vector2) -> void:
 	
 	_update_zone_and_arm_marker(viewport_pos)
 	_update_head_target_marker(viewport_pos)
+
+func handle_click(viewport_pos: Vector2) -> void:
+	"""Handle click events in zones"""
+	var clicked_zone = _find_zone_for_viewport_pos(viewport_pos)
+	if clicked_zone != null:
+		print("Clicked zone: ", clicked_zone.zone_name, " action: ", clicked_zone.click_action)
+		_execute_zone_action(clicked_zone)
+
+func _execute_zone_action(zone: Zone) -> void:
+	"""Execute the action associated with a zone"""
+	match zone.click_action:
+		Zone.ZoneAction.NONE:
+			# No action
+			pass
+		Zone.ZoneAction.CHANGE_BOARD_CONTENT:
+			_update_display_board(zone.action_data)
+		Zone.ZoneAction.SWITCH_SCENE:
+			_switch_to_scene(zone.action_data)
+
+func _update_display_board(content_id: String) -> void:
+	"""Update the DisplayBoard viewport to show different content"""
+	var board_viewport = get_node_or_null("DisplayBoardViewport")
+	if board_viewport != null and board_viewport.has_method("show_content"):
+		board_viewport.show_content(content_id)
+	else:
+		print("DisplayBoardViewport not found or doesn't have show_content method")
+
+func _switch_to_scene(scene_name: String) -> void:
+	"""Switch to a different scene (e.g., back to 2D scene)"""
+	if primary_screen == null:
+		push_warning("primary_screen not set in 3d_scene exports")
+		return
+	
+	if not primary_screen.has_method("switch_to_scene"):
+		push_warning("primary_screen doesn't have switch_to_scene method")
+		return
+	
+	# For now, assume "2D" switches to 2D scene
+	if scene_name == "2D":
+		primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_2D)
+	else:
+		push_warning("Unknown scene name: " + scene_name)
 
 func _update_zone_and_arm_marker(viewport_pos: Vector2) -> void:
 	"""Handle 2D zone detection for discrete arm pointing"""

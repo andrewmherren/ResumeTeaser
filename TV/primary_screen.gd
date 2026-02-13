@@ -1,11 +1,26 @@
 extends SubViewport
 
+enum ActiveScene {
+	SCENE_2D,
+	SCENE_3D
+}
+
+signal scene_changed(scene: ActiveScene)
+
+@export var screen_2d_texture_rect: TextureRect
 @export var screen_3d_texture_rect: TextureRect
 @export var scene_3d_viewport: SubViewport
+@export var intro_duration: float = 3.0 ## Duration of intro before switching to 3D scene
+@export var scene_fade_duration: float = 0.25 ## Duration of fade in/out transitions
 
 var texture_rect_global_rect: Rect2
 var viewport_size: Vector2i
 var can_set_mouse_viewport_pos: bool = false
+var current_scene: ActiveScene = ActiveScene.SCENE_2D
+var last_viewport_pos: Vector2 # Store last position for click handling
+var is_transitioning: bool = false # Prevent overlapping transitions
+var shader_material_2d: ShaderMaterial
+var shader_material_3d: ShaderMaterial
 
 func _ready() -> void:
 	if screen_3d_texture_rect != null:
@@ -13,6 +28,118 @@ func _ready() -> void:
 	if scene_3d_viewport != null:
 		viewport_size = scene_3d_viewport.size
 		can_set_mouse_viewport_pos = scene_3d_viewport.has_method("set_mouse_viewport_pos")
+	
+	# Get shader materials for fade control
+	if screen_2d_texture_rect != null:
+		shader_material_2d = screen_2d_texture_rect.material as ShaderMaterial
+	if screen_3d_texture_rect != null:
+		shader_material_3d = screen_3d_texture_rect.material as ShaderMaterial
+	
+	# Ensure both scenes start fully visible
+	if shader_material_2d:
+		shader_material_2d.set_shader_parameter("fade", 0.0)
+	if shader_material_3d:
+		shader_material_3d.set_shader_parameter("fade", 0.0)
+	
+	# Start with 2D scene (use 0.0 to force instant setup even though current_scene defaults to SCENE_2D)
+	switch_to_scene(ActiveScene.SCENE_2D, 0.0)
+	start_intro_sequence()
+
+func start_intro_sequence() -> void:
+	"""Start the intro sequence that transitions from 2D to 3D after a delay"""
+	# After intro_duration seconds, switch to 3D scene with fade
+	await get_tree().create_timer(intro_duration).timeout
+	switch_to_scene(ActiveScene.SCENE_3D)
+
+func switch_to_scene(scene: ActiveScene, fade_duration: float = -1.0) -> void:
+	"""Switch between 2D and 3D scenes with optional fade to black transition
+	
+	Args:
+		scene: The scene to switch to
+		fade_duration: Duration of fade effect. -1.0 uses scene_fade_duration (default), 0.0 for instant switch
+	"""
+	# Use scene_fade_duration if default value passed
+	if fade_duration < 0.0:
+		fade_duration = scene_fade_duration
+	
+	# Skip if already on this scene and using fade (fade transitions don't re-apply)
+	if scene == current_scene and fade_duration > 0.0:
+		return
+	
+	# Instant switch if no fade requested
+	if fade_duration == 0.0:
+		if screen_2d_texture_rect != null:
+			screen_2d_texture_rect.visible = (scene == ActiveScene.SCENE_2D)
+		if screen_3d_texture_rect != null:
+			screen_3d_texture_rect.visible = (scene == ActiveScene.SCENE_3D)
+		
+		current_scene = scene
+		scene_changed.emit(scene)
+		print("Switched to scene: ", "2D" if scene == ActiveScene.SCENE_2D else "3D")
+		return
+	
+	# Fade transition
+	if is_transitioning:
+		return
+	
+	is_transitioning = true
+	
+	# Get the materials for current and target scenes
+	var current_material: ShaderMaterial = null
+	var target_material: ShaderMaterial = null
+	var target_texture_rect: TextureRect = null
+	
+	if current_scene == ActiveScene.SCENE_2D:
+		current_material = shader_material_2d
+		target_material = shader_material_3d
+		target_texture_rect = screen_3d_texture_rect
+	else:
+		current_material = shader_material_3d
+		target_material = shader_material_2d
+		target_texture_rect = screen_2d_texture_rect
+	
+	if current_material == null or target_material == null:
+		push_warning("Shader materials not found, falling back to instant switch")
+		is_transitioning = false
+		switch_to_scene(scene, 0.0) # Recursive call with no fade
+		return
+	
+	# Phase 1: Fade current scene to black
+	var fade_out_tween = create_tween()
+	fade_out_tween.tween_method(
+		func(value: float): current_material.set_shader_parameter("fade", value),
+		0.0, 1.0, fade_duration
+	)
+	await fade_out_tween.finished
+	
+	# Phase 2: Switch scenes (invisible to user since faded to black)
+	if target_texture_rect != null:
+		target_texture_rect.visible = true
+		target_material.set_shader_parameter("fade", 1.0) # Start target faded out
+	
+	# Hide the old scene
+	if current_scene == ActiveScene.SCENE_2D and screen_2d_texture_rect != null:
+		screen_2d_texture_rect.visible = false
+	elif current_scene == ActiveScene.SCENE_3D and screen_3d_texture_rect != null:
+		screen_3d_texture_rect.visible = false
+	
+	# Update current scene
+	current_scene = scene
+	scene_changed.emit(scene)
+	
+	# Phase 3: Fade new scene from black
+	var fade_in_tween = create_tween()
+	fade_in_tween.tween_method(
+		func(value: float): target_material.set_shader_parameter("fade", value),
+		1.0, 0.0, fade_duration
+	)
+	await fade_in_tween.finished
+	
+	# Reset source scene fade for next transition
+	current_material.set_shader_parameter("fade", 0.0)
+	
+	is_transitioning = false
+	print("Faded to scene: ", "2D" if scene == ActiveScene.SCENE_2D else "3D")
 
 func set_mouse_position(mouse_pos: Vector2) -> void:
 	# we only care about the mouse position if we are using the screen_3d
@@ -42,3 +169,17 @@ func set_mouse_position(mouse_pos: Vector2) -> void:
 	
 	# Pass the mapped position down to the 3D scene controller
 	scene_3d_viewport.set_mouse_viewport_pos(viewport_pos)
+	
+	# Store for click handling
+	last_viewport_pos = viewport_pos
+
+func handle_click(mouse_pos: Vector2) -> void:
+	"""Handle click events, routing to the active scene"""
+	match current_scene:
+		ActiveScene.SCENE_2D:
+			# Route to 2D scene if needed in the future
+			pass
+		ActiveScene.SCENE_3D:
+			if scene_3d_viewport != null and scene_3d_viewport.has_method("handle_click"):
+				# Use the last calculated viewport position
+				scene_3d_viewport.handle_click(last_viewport_pos)

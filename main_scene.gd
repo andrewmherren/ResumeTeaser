@@ -9,6 +9,7 @@ extends Node3D
 var main_viewport: Viewport
 var main_viewport_size: Vector2
 var can_set_mouse_position: bool = false
+var last_scaled_mouse_pos: Vector2  # Store for click handling
 
 func _ready() -> void:
 	main_viewport = get_viewport()
@@ -16,6 +17,12 @@ func _ready() -> void:
 	
 	if primary_screen != null:
 		can_set_mouse_position = primary_screen.has_method("set_mouse_position")
+
+func _input(event: InputEvent) -> void:
+	"""Handle mouse click events and pass to primary screen"""
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if can_set_mouse_position and primary_screen.has_method("handle_click"):
+			primary_screen.handle_click(last_scaled_mouse_pos)
 
 func _process(_delta: float) -> void:
 	if not can_set_mouse_position:
@@ -46,6 +53,9 @@ func _process(_delta: float) -> void:
 		screen_uv.x * primary_screen_size.x,
 		screen_uv.y * primary_screen_size.y
 	)
+	
+	# Store for click handling
+	last_scaled_mouse_pos = scaled_mouse_pos
 
 	# Pass the mapped position to primary_screen
 	primary_screen.set_mouse_position(scaled_mouse_pos)

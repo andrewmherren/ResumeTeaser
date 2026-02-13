@@ -1,12 +1,20 @@
 extends Resource
 class_name Zone
 
+enum ZoneAction {
+	NONE,
+	CHANGE_BOARD_CONTENT, ## Updates DisplayBoardViewport content
+	SWITCH_SCENE ## Changes which scene is visible in primary screen
+}
+
 @export var zone_name: String = "Zone"
 @export var x: int = 0
 @export var y: int = 0
 @export var width: int = 100
 @export var height: int = 512
 @export var target_marker_path: NodePath = NodePath()
+@export var click_action: ZoneAction = ZoneAction.NONE
+@export var action_data: String = "" ## Generic data for the action (content_id, scene_name, etc)
 
 var rect: Rect2i
 

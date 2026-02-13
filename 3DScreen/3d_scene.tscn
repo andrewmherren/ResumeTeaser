@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://mb2ktiul073c" path="res://3DScreen/zone.gd" id="2_d478p"]
 [ext_resource type="PackedScene" uid="uid://ieq4um1w3dcq" path="res://Assets/Andrew/andrew.tscn" id="4_emcy1"]
 [ext_resource type="PackedScene" uid="uid://b4pvr53wbjayq" path="res://2DScreen/DisplayBoard/main_board.tscn" id="5_emcy1"]
+[ext_resource type="Script" path="res://2DScreen/DisplayBoard/display_board.gd" id="6_display_board_script"]
 
 [sub_resource type="Resource" id="Resource_emcy1"]
 script = ExtResource("2_d478p")
@@ -361,5 +362,6 @@ sky_mode = 1
 
 [node name="DisplayBoardViewport" type="SubViewport" parent="." unique_id=1490347574]
 render_target_update_mode = 4
+script = ExtResource("6_display_board_script")
 
 [node name="MainBoardCanvas" parent="DisplayBoardViewport" unique_id=1496161628 instance=ExtResource("5_emcy1")]

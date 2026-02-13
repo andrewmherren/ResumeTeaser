@@ -2,6 +2,7 @@ shader_type canvas_item;
 
 uniform float blur_strength = 1.0;
 uniform float bw_amount = 1.0;
+uniform float fade = 0.0;  // 0.0 = fully visible, 1.0 = fully black
 
 uniform float v_drift_strength = 2.5;
 uniform float h_drift_strength = 1.5;
@@ -36,6 +37,9 @@ void fragment() {
 
     float luma = dot(col.rgb, vec3(0.2126, 0.7152, 0.0722));
     col.rgb = mix(col.rgb, vec3(luma), bw_amount);
+    
+    // Apply fade to black
+    col.rgb = mix(col.rgb, vec3(0.0), fade);
 
     COLOR = col;
 }

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b1l01cmuujirv" path="res://Assets/Andrew/character.gd" id="1_kpega"]
 [ext_resource type="Material" uid="uid://kgvxidr5qxr5" path="res://Assets/Andrew/manual_temp_hair.tres" id="2_7oqxd"]
+[ext_resource type="Material" uid="uid://cyv0bx2rvil28" path="res://Assets/Andrew/facial_hair.tres" id="2_xcm6r"]
 [ext_resource type="Material" uid="uid://bqwiw36o4q0fn" path="res://Assets/Andrew/basic_skin.tres" id="3_uhl0n"]
 [ext_resource type="Texture2D" uid="uid://c6ut6gutxmyje" path="res://Assets/Andrew/export/andrew_out_MI_EyeR_Baked_Face_BaseColor.png" id="4_1bew1"]
 
@@ -11406,7 +11407,7 @@ transform = Transform3D(1, -6.9450785e-08, 1.2333827e-07, -1.2333828e-07, -7.152
 mesh = SubResource("ArrayMesh_j5ike")
 skin = SubResource("Skin_tigw8")
 skeleton = NodePath("..")
-surface_material_override/0 = ExtResource("2_7oqxd")
+surface_material_override/0 = ExtResource("2_xcm6r")
 
 [node name="Eyebrows_M_Wide_CardsMesh_Group0_LOD0" type="MeshInstance3D" parent="Body/Face/Skeleton3D" unique_id=1804455563]
 mesh = SubResource("ArrayMesh_ghh0y")
@@ -11432,7 +11433,7 @@ surface_material_override/0 = ExtResource("2_7oqxd")
 mesh = SubResource("ArrayMesh_umr5a")
 skin = SubResource("Skin_tigw8")
 skeleton = NodePath("..")
-surface_material_override/0 = ExtResource("2_7oqxd")
+surface_material_override/0 = ExtResource("2_xcm6r")
 
 [node name="LookAtIKTarget" type="Marker3D" parent="Body/Face/Skeleton3D" unique_id=98664869]
 transform = Transform3D(0.9999988, 0, 0, 0, 0.9999988, 0, 0, 0, 0.9999988, 24.014479, 1604.849, 407.2297)
