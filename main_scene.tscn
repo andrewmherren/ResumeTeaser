@@ -12,7 +12,6 @@
 sky_material = SubResource("PanoramaSkyMaterial_2c62f")
 
 [sub_resource type="Environment" id="Environment_d5x1h"]
-background_mode = 2
 sky = SubResource("Sky_gyfs4")
 tonemap_mode = 2
 
@@ -223,13 +222,11 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_tihmp")
 
-[node name="Node3D" type="Node3D" unique_id=1691989099 node_paths=PackedStringArray("primary_screen", "screen_camera", "screen_display_mesh", "debug_mouse_dot")]
+[node name="Node3D" type="Node3D" unique_id=1691989099 node_paths=PackedStringArray("primary_screen", "screen_camera", "screen_display_mesh")]
 script = ExtResource("1_d5x1h")
 primary_screen = NodePath("PostProcessScene")
 screen_camera = NodePath("Camera3D")
 screen_display_mesh = NodePath("tv/picture")
-debug_mouse_dot = NodePath("DebugOverlay/MouseDot")
-debug_draw_mouse = true
 screen_raycast_curvature_adjust_x = -1.0
 screen_raycast_curvature_adjust_y = 0.35
 
@@ -242,7 +239,7 @@ light_bake_mode = 1
 shadow_enabled = true
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=861397710]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.7602186)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.85)
 
 [node name="ReflectionProbe" type="ReflectionProbe" parent="." unique_id=2065372694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2388306, 0.042770386, 0.014038086)
@@ -251,14 +248,6 @@ size = Vector3(8.286987, 10.821808, 12.843506)
 [node name="OverlayScreen" parent="." unique_id=1022518901 instance=ExtResource("3_d5x1h")]
 
 [node name="PostProcessScene" parent="." unique_id=1988241288 instance=ExtResource("3_hq1ik")]
-
-[node name="DebugOverlay" type="CanvasLayer" parent="." unique_id=740223595]
-layer = 100
-
-[node name="MouseDot" type="ColorRect" parent="DebugOverlay" unique_id=128232938]
-offset_right = 6.0
-offset_bottom = 6.0
-color = Color(1, 0, 0, 1)
 
 [node name="tv" type="Node3D" parent="." unique_id=1539472659]
 

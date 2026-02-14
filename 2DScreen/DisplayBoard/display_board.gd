@@ -9,6 +9,7 @@ var content_panels: Dictionary = {}
 
 ## Currently visible content ID
 var current_content_id: String = ""
+var _is_debug: bool = OS.has_feature("debug")
 
 
 func _ready() -> void:
@@ -17,7 +18,8 @@ func _ready() -> void:
 		if child is CanvasLayer:
 			var content_id = child.name
 			content_panels[content_id] = child
-			print("DisplayBoard: Registered content panel '%s'" % content_id)
+			if _is_debug:
+				print("DisplayBoard: Registered content panel '%s'" % content_id)
 	
 	# Show the first panel by default if any exist
 	if content_panels.size() > 0:
@@ -42,7 +44,8 @@ func show_content(content_id: String) -> void:
 	# Show requested panel
 	content_panels[content_id].visible = true
 	current_content_id = content_id
-	print("DisplayBoard: Switched to content '%s'" % content_id)
+	if _is_debug:
+		print("DisplayBoard: Switched to content '%s'" % content_id)
 
 
 ## Returns the currently visible content ID

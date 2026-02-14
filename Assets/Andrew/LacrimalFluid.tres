@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://chn0pwq7ec4ye"]
+
+[ext_resource type="Texture2D" uid="uid://d0yeiw44wyryw" path="res://Assets/Andrew/andrew_out_MI_Face_LacrimalFluid_BaseColor.png" id="1_cw0yp"]
+
+[resource]
+resource_name = "MI_Face_LacrimalFluid"
+transparency = 4
+shading_mode = 0
+albedo_texture = ExtResource("1_cw0yp")

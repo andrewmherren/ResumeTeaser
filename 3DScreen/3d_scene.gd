@@ -10,9 +10,11 @@ extends SubViewport
 @export var target_distance: float = 2.0
 @export var debug_mouse_coords: bool = false
 @export var debug_zone_visualization: bool = true
+@export var publish_zone_clicks_to_js: bool = true
 
 var target_plane_origin: Vector3
 var debug_frame_count: int = 0
+var _is_debug: bool = OS.has_feature("debug")
 var last_mouse_viewport_pos: Vector2
 var current_zone: Zone = null
 var lerp_progress: float = 0.0
@@ -40,8 +42,8 @@ func _ready() -> void:
 	for zone in zones_config:
 		zone.update_rect()
 	
-	# Setup debug visualization if enabled
-	if debug_zone_visualization:
+	# Setup debug visualization if enabled (disabled in release builds)
+	if _is_debug and debug_zone_visualization:
 		_setup_debug_visualization()
 
 func _process(delta: float) -> void:
@@ -76,8 +78,33 @@ func handle_click(viewport_pos: Vector2) -> void:
 	"""Handle click events in zones"""
 	var clicked_zone = _find_zone_for_viewport_pos(viewport_pos)
 	if clicked_zone != null:
-		print("Clicked zone: ", clicked_zone.zone_name, " action: ", clicked_zone.click_action)
+		if _is_debug:
+			print("Clicked zone: ", clicked_zone.zone_name, " action: ", clicked_zone.click_action)
 		_execute_zone_action(clicked_zone)
+		# Only publish to JS if this zone is configured as a web handler
+		if clicked_zone.click_action == Zone.ZoneAction.WEB_HANDLER:
+			_publish_zone_click(clicked_zone, viewport_pos)
+
+func _publish_zone_click(zone: Zone, viewport_pos: Vector2) -> void:
+	if not publish_zone_clicks_to_js:
+		return
+	if not OS.has_feature("web"):
+		return
+	if zone.click_action != Zone.ZoneAction.WEB_HANDLER:
+		return
+	
+	var payload = {
+		"zone_name": zone.zone_name,
+		"action": int(zone.click_action),
+		"action_data": zone.action_data,
+		"viewport_x": viewport_pos.x,
+		"viewport_y": viewport_pos.y
+	}
+	
+	var window = JavaScriptBridge.get_interface("window")
+	if window != null:
+		var json_string = JSON.stringify(payload)
+		JavaScriptBridge.eval("window.handleGodotZoneClick(" + json_string + ")")
 
 func _execute_zone_action(zone: Zone) -> void:
 	"""Execute the action associated with a zone"""
@@ -89,13 +116,16 @@ func _execute_zone_action(zone: Zone) -> void:
 			_update_display_board(zone.action_data)
 		Zone.ZoneAction.SWITCH_SCENE:
 			_switch_to_scene(zone.action_data)
+		Zone.ZoneAction.WEB_HANDLER:
+			# WEB_HANDLER actions are only published to JavaScript, not executed in Godot
+			pass
 
 func _update_display_board(content_id: String) -> void:
 	"""Update the DisplayBoard viewport to show different content"""
 	var board_viewport = get_node_or_null("DisplayBoardViewport")
 	if board_viewport != null and board_viewport.has_method("show_content"):
 		board_viewport.show_content(content_id)
-	else:
+	elif _is_debug:
 		print("DisplayBoardViewport not found or doesn't have show_content method")
 
 func _switch_to_scene(scene_name: String) -> void:
@@ -121,7 +151,8 @@ func _update_zone_and_arm_marker(viewport_pos: Vector2) -> void:
 	# Update current zone and determine target
 	if new_zone != current_zone:
 		current_zone = new_zone
-		print("Zone changed to: ", current_zone.zone_name if current_zone != null else "None")
+		if _is_debug:
+			print("Zone changed to: ", current_zone.zone_name if current_zone != null else "None")
 	
 	# Get the target marker - either from current zone or default
 	var target_marker: Node3D = null
@@ -167,18 +198,19 @@ func _update_head_target_marker(viewport_pos: Vector2) -> void:
 
 	mouse_target_marker.global_position = target_position
 	
-	# Debug visualization
-	if debug_zone_visualization:
-		_update_debug_visualization(viewport_pos, ray_origin, ray_direction)
-	elif debug_mouse_coords:
-		debug_frame_count += 1
-		if debug_frame_count >= 60:
-			print("Viewport pos: ", viewport_pos, " World pos: ", target_position)
-			for zone in zones_config:
-				var zone_rect = Rect2i(zone.x, zone.y, zone.width, zone.height)
-				var is_hit = zone_rect.has_point(Vector2i(int(viewport_pos.x), int(viewport_pos.y)))
-				print("  Zone '", zone.zone_name, "': rect=", zone_rect, " hit=", is_hit)
-			debug_frame_count = 0
+	# Debug visualization (disabled in release builds)
+	if _is_debug:
+		if debug_zone_visualization:
+			_update_debug_visualization(viewport_pos, ray_origin, ray_direction)
+		elif debug_mouse_coords:
+			debug_frame_count += 1
+			if debug_frame_count >= 60:
+				print("Viewport pos: ", viewport_pos, " World pos: ", target_position)
+				for zone in zones_config:
+					var zone_rect = Rect2i(zone.x, zone.y, zone.width, zone.height)
+					var is_hit = zone_rect.has_point(Vector2i(int(viewport_pos.x), int(viewport_pos.y)))
+					print("  Zone '", zone.zone_name, "': rect=", zone_rect, " hit=", is_hit)
+				debug_frame_count = 0
 
 func _setup_debug_visualization() -> void:
 	# Create meshes for each zone rectangle

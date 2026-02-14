@@ -13,12 +13,19 @@ config_version=5
 config/name="ResumeTeaser"
 run/main_scene="uid://ct66v2m6ru4q5"
 config/features=PackedStringArray("4.6", "GL Compatibility")
+boot_splash/stretch_mode=0
 config/icon="res://icon.svg"
+
+[debug]
+
+game/enable_debug_output=true
 
 [display]
 
 window/size/viewport_width=1080
 window/size/viewport_height=900
+window/size/transparent=true
+window/per_pixel_transparency/allowed=true
 
 [gui]
 
@@ -33,3 +40,6 @@ theme/custom="uid://ja6v8c2jtxjo"
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=1
+environment/defaults/default_clear_color=Color(0.29951698, 0.29951698, 0.29951698, 0)
+viewport/transparent_background=true

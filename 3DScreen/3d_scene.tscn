@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://mb2ktiul073c" path="res://3DScreen/zone.gd" id="2_d478p"]
 [ext_resource type="PackedScene" uid="uid://ieq4um1w3dcq" path="res://Assets/Andrew/andrew.tscn" id="4_emcy1"]
 [ext_resource type="PackedScene" uid="uid://b4pvr53wbjayq" path="res://2DScreen/DisplayBoard/main_board.tscn" id="5_emcy1"]
-[ext_resource type="Script" path="res://2DScreen/DisplayBoard/display_board.gd" id="6_display_board_script"]
+[ext_resource type="Script" uid="uid://dabqc7kugh1h2" path="res://2DScreen/DisplayBoard/display_board.gd" id="6_display_board_script"]
 
 [sub_resource type="Resource" id="Resource_emcy1"]
 script = ExtResource("2_d478p")
@@ -14,6 +14,8 @@ y = 115
 width = 225
 height = 45
 target_marker_path = NodePath("Marker1")
+click_action = 3
+action_data = "11"
 
 [sub_resource type="Resource" id="Resource_d478p"]
 script = ExtResource("2_d478p")
@@ -23,6 +25,8 @@ y = 172
 width = 225
 height = 47
 target_marker_path = NodePath("Marker2")
+click_action = 3
+action_data = "22"
 
 [sub_resource type="Resource" id="Resource_6bhet"]
 script = ExtResource("2_d478p")
@@ -32,6 +36,8 @@ y = 227
 width = 225
 height = 45
 target_marker_path = NodePath("Marker3")
+click_action = 1
+action_data = "33"
 
 [sub_resource type="Resource" id="Resource_7oyp0"]
 script = ExtResource("2_d478p")
@@ -41,6 +47,8 @@ y = 285
 width = 225
 height = 50
 target_marker_path = NodePath("Marker4")
+click_action = 1
+action_data = "44"
 
 [sub_resource type="Resource" id="Resource_ebsd4"]
 script = ExtResource("2_d478p")
@@ -50,6 +58,8 @@ y = 345
 width = 225
 height = 45
 target_marker_path = NodePath("Marker5")
+click_action = 1
+action_data = "55"
 
 [sub_resource type="Resource" id="Resource_3y3r0"]
 script = ExtResource("2_d478p")
@@ -59,6 +69,8 @@ y = 395
 width = 80
 height = 20
 target_marker_path = NodePath("Marker6")
+click_action = 3
+action_data = "66"
 metadata/_custom_type_script = "uid://mb2ktiul073c"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ucuws"]
@@ -286,7 +298,7 @@ zones_config = Array[ExtResource("2_d478p")]([SubResource("Resource_emcy1"), Sub
 debug_zone_visualization = false
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=349433850]
-transform = Transform3D(0.9960741, -0.004516159, -0.088408515, 0.0052161585, 0.9999569, 0.007688352, 0.08836997, -0.008119321, 0.99605465, 0.38130295, 1.3707776, 1.1542549)
+transform = Transform3D(0.9960741, -0.004516159, -0.088408515, 0.0052161585, 0.9999569, 0.007688352, 0.08836997, -0.008119321, 0.99605465, 0.381, 1.371, 1.269)
 current = true
 
 [node name="Andrew" parent="." unique_id=408715666 node_paths=PackedStringArray("look_at_target", "left_arm_track_target") instance=ExtResource("4_emcy1")]

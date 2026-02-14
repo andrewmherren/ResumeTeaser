@@ -4,7 +4,8 @@ class_name Zone
 enum ZoneAction {
 	NONE,
 	CHANGE_BOARD_CONTENT, ## Updates DisplayBoardViewport content
-	SWITCH_SCENE ## Changes which scene is visible in primary screen
+	SWITCH_SCENE, ## Changes which scene is visible in primary screen
+	WEB_HANDLER ## Publishes zone click to JavaScript handler only
 }
 
 @export var zone_name: String = "Zone"
