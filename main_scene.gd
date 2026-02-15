@@ -9,7 +9,10 @@ extends Node3D
 var main_viewport: Viewport
 var main_viewport_size: Vector2
 var can_set_mouse_position: bool = false
-var last_scaled_mouse_pos: Vector2  # Store for click handling
+var last_scaled_mouse_pos: Vector2 # Store for click handling
+var js_mouse_override: Vector2 = Vector2(-1, -1) # Mouse position from JavaScript
+var js_mouse_override_set: bool = false # Track whether JS has provided a position
+var js_mouse_callback: JavaScriptObject # Keep callback alive to prevent garbage collection
 
 func _ready() -> void:
 	main_viewport = get_viewport()
@@ -17,6 +20,10 @@ func _ready() -> void:
 	
 	if primary_screen != null:
 		can_set_mouse_position = primary_screen.has_method("set_mouse_position")
+	
+	# Setup JavaScript callback for web builds
+	if OS.has_feature("web"):
+		_setup_js_mouse_tracking()
 
 func _input(event: InputEvent) -> void:
 	"""Handle mouse click events and pass to primary screen"""
@@ -28,15 +35,23 @@ func _process(_delta: float) -> void:
 	if not can_set_mouse_position:
 		return
 	
-	# Get mouse position in the main viewport (1440x1200 or whatever window size)
-	var raw_mouse_pos = main_viewport.get_mouse_position()
+	var raw_mouse_pos: Vector2
+	var using_js_mouse = false
+	
+	# Use JavaScript mouse override if available (web builds with page-level tracking)
+	if js_mouse_override_set:
+		raw_mouse_pos = js_mouse_override
+		using_js_mouse = true
+	else:
+		# Get mouse position in the main viewport (1440x1200 or whatever window size)
+		raw_mouse_pos = main_viewport.get_mouse_position()
 	
 	# Clamp mouse to viewport bounds (allows mouse anywhere on monitor to map to window)
 	var mouse_pos = Vector2(
 		clamp(raw_mouse_pos.x, 0.0, main_viewport_size.x),
 		clamp(raw_mouse_pos.y, 0.0, main_viewport_size.y)
 	)
-
+	
 	# Raycast from camera to the TV screen to get UV coordinates
 	var screen_uv = _raycast_to_screen(mouse_pos)
 	
@@ -148,3 +163,35 @@ func _is_screen_collider(node: Node) -> bool:
 			return true
 		current = current.get_parent()
 	return false
+
+func _setup_js_mouse_tracking() -> void:
+	"""Setup JavaScript callback that gets called from page-level mouse tracking"""
+	if not OS.has_feature("web"):
+		return
+	
+	# Create a callable that JavaScript can invoke
+	# CRITICAL: Store the callback as a member variable to prevent garbage collection!
+	js_mouse_callback = JavaScriptBridge.create_callback(_on_js_mouse_position)
+	
+	# Register the callback with the window object
+	var window = JavaScriptBridge.get_interface("window")
+	
+	if window:
+		window.godotSetMousePosition = js_mouse_callback
+	else:
+		push_warning("MouseTracking: Could not get window interface for JS callback.")
+
+func _on_js_mouse_position(args: Array) -> void:
+	"""Called from JavaScript with mouse position relative to canvas"""
+	if args.size() >= 1:
+		# The first arg is a JavaScriptObject wrapping the JavaScript array
+		var js_array = args[0]
+		
+		# Access the JavaScript array elements using index notation
+		var x = js_array[0]
+		var y = js_array[1]
+		
+		js_mouse_override = Vector2(x, y)
+		js_mouse_override_set = true
+	else:
+		push_warning("MouseTracking: JS callback received no args.")
