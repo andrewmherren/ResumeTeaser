@@ -44,11 +44,14 @@ func _ready() -> void:
 	
 	# Start with 2D scene (use 0.0 to force instant setup even though current_scene defaults to SCENE_2D)
 	switch_to_scene(ActiveScene.SCENE_2D, 0.0)
-	start_intro_sequence()
+	# Note: start_intro_sequence() is called by main_scene after TV power-up animation
 
 func start_intro_sequence() -> void:
-	"""Start the intro sequence that transitions from 2D to 3D after a delay"""
-	# After intro_duration seconds, switch to 3D scene with fade
+	"""Start the intro sequence - wait intro_duration then transition from 2D to 3D"""
+	if _is_debug:
+		print("Starting intro timer (", intro_duration, " seconds)")
+	
+	# Wait intro_duration seconds before switching to 3D scene
 	await get_tree().create_timer(intro_duration).timeout
 	switch_to_scene(ActiveScene.SCENE_3D)
 

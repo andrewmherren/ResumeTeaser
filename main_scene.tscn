@@ -1,10 +1,11 @@
 [gd_scene format=4 uid="uid://ct66v2m6ru4q5"]
 
 [ext_resource type="Script" uid="uid://cq5tfycp5g0rq" path="res://main_scene.gd" id="1_d5x1h"]
-[ext_resource type="Shader" uid="uid://cdyvm27pov4s" path="res://TV/screen_shader.gdshader" id="1_gyfs4"]
 [ext_resource type="PackedScene" uid="uid://dyynttk5an33n" path="res://2DScreen/EffectsOverlay/overlay_screen.tscn" id="3_d5x1h"]
 [ext_resource type="PackedScene" uid="uid://dflo00oqokvaq" path="res://TV/primary_screen.tscn" id="3_hq1ik"]
+[ext_resource type="Material" uid="uid://b2brshogu6ksh" path="res://Assets/TV/tv_body.tres" id="4_hq1ik"]
 [ext_resource type="Material" uid="uid://csjpb5v047w8u" path="res://Assets/TV/glass.tres" id="5_nfk4m"]
+[ext_resource type="Material" uid="uid://dv5btjwpkt7x" path="res://TV/tvPictureShaderMaterial.tres" id="6_hq1ik"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_2c62f"]
 
@@ -130,20 +131,6 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_wi7as")
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_hq1ik"]
-viewport_path = NodePath("OverlayScreen")
-
-[sub_resource type="ViewportTexture" id="ViewportTexture_nfk4m"]
-viewport_path = NodePath("PostProcessScene")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_66tet"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("1_gyfs4")
-shader_parameter/primary_texture = SubResource("ViewportTexture_nfk4m")
-shader_parameter/overlay_texture = SubResource("ViewportTexture_hq1ik")
-shader_parameter/overlay_alpha = 1.0
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_nfk4m"]
 size = Vector3(0.9178781, 0.7347469, 0.08410536)
 
@@ -234,7 +221,7 @@ screen_raycast_curvature_adjust_y = 0.35
 environment = SubResource("Environment_d5x1h")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=505781010]
-transform = Transform3D(-0.89076877, -0.33825752, 0.30350113, 0.4544569, -0.6630096, 0.59488434, 2.5848873e-08, 0.66783255, 0.74431163, 0.6242876, 5.624818, 8.328163)
+transform = Transform3D(-0.8279661, -0.0046946704, 0.56075853, 0.43531454, -0.6357609, 0.637424, 0.35351586, 0.7718718, 0.5284321, 0.6242876, 5.624818, 8.328163)
 light_bake_mode = 1
 shadow_enabled = true
 
@@ -248,11 +235,13 @@ size = Vector3(8.286987, 10.821808, 12.843506)
 [node name="OverlayScreen" parent="." unique_id=1022518901 instance=ExtResource("3_d5x1h")]
 
 [node name="PostProcessScene" parent="." unique_id=1988241288 instance=ExtResource("3_hq1ik")]
+power_up_duration = 3.0
 
 [node name="tv" type="Node3D" parent="." unique_id=1539472659]
 
 [node name="bezel" type="MeshInstance3D" parent="tv" unique_id=365195517]
 mesh = SubResource("ArrayMesh_oryxk")
+surface_material_override/0 = ExtResource("4_hq1ik")
 
 [node name="Screen" type="MeshInstance3D" parent="tv" unique_id=1689100631]
 mesh = SubResource("ArrayMesh_4iea7")
@@ -260,7 +249,7 @@ surface_material_override/0 = ExtResource("5_nfk4m")
 
 [node name="picture" type="MeshInstance3D" parent="tv" unique_id=22467314]
 mesh = SubResource("ArrayMesh_3v1q4")
-surface_material_override/0 = SubResource("ShaderMaterial_66tet")
+surface_material_override/0 = ExtResource("6_hq1ik")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="tv/picture" unique_id=629647809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0005094111, -0.004557103, 0.19637284)

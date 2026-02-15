@@ -5,6 +5,9 @@ extends Node3D
 @export var screen_display_mesh: MeshInstance3D
 @export var screen_raycast_curvature_adjust_x: float = 0.0
 @export var screen_raycast_curvature_adjust_y: float = 0.0
+@export var pre_power_on_delay: float = 1.0 ## Delay before TV power-up animation starts
+@export var power_up_duration: float = 1.0 ## Duration of TV power-up animation
+@export var wait_for_js_ready: bool = true ## If true, waits for JavaScript to call startTVPowerUp() before powering on
 
 var main_viewport: Viewport
 var main_viewport_size: Vector2
@@ -13,6 +16,9 @@ var last_scaled_mouse_pos: Vector2 # Store for click handling
 var js_mouse_override: Vector2 = Vector2(-1, -1) # Mouse position from JavaScript
 var js_mouse_override_set: bool = false # Track whether JS has provided a position
 var js_mouse_callback: JavaScriptObject # Keep callback alive to prevent garbage collection
+var js_ready_callback: JavaScriptObject # Callback for JS ready signal
+var screen_shader_material: ShaderMaterial # TV screen shader material
+var tv_powered_up: bool = false # Track if TV has already powered up
 
 func _ready() -> void:
 	main_viewport = get_viewport()
@@ -21,9 +27,21 @@ func _ready() -> void:
 	if primary_screen != null:
 		can_set_mouse_position = primary_screen.has_method("set_mouse_position")
 	
-	# Setup JavaScript callback for web builds
+	# Get the TV screen shader material
+	if screen_display_mesh != null:
+		screen_shader_material = screen_display_mesh.get_active_material(0) as ShaderMaterial
+		if screen_shader_material:
+			# Start TV powered off
+			screen_shader_material.set_shader_parameter("power", 0.0)
+	
+	# Setup JavaScript callbacks for web builds
 	if OS.has_feature("web"):
 		_setup_js_mouse_tracking()
+		_setup_js_ready_callback()
+	
+	# Start TV power-up sequence (immediately if not waiting for JS, or on non-web builds)
+	if not wait_for_js_ready or not OS.has_feature("web"):
+		start_tv_power_up()
 
 func _input(event: InputEvent) -> void:
 	"""Handle mouse click events and pass to primary screen"""
@@ -36,12 +54,10 @@ func _process(_delta: float) -> void:
 		return
 	
 	var raw_mouse_pos: Vector2
-	var using_js_mouse = false
 	
 	# Use JavaScript mouse override if available (web builds with page-level tracking)
 	if js_mouse_override_set:
 		raw_mouse_pos = js_mouse_override
-		using_js_mouse = true
 	else:
 		# Get mouse position in the main viewport (1440x1200 or whatever window size)
 		raw_mouse_pos = main_viewport.get_mouse_position()
@@ -195,3 +211,75 @@ func _on_js_mouse_position(args: Array) -> void:
 		js_mouse_override_set = true
 	else:
 		push_warning("MouseTracking: JS callback received no args.")
+
+func _setup_js_ready_callback() -> void:
+	"""Setup JavaScript callback for page ready signal (e.g., TV scrolled into view)"""
+	if not OS.has_feature("web"):
+		return
+	
+	# Create callback for JS to signal it's ready to power up the TV
+	js_ready_callback = JavaScriptBridge.create_callback(_on_js_ready)
+	
+	# Register with window object
+	var window = JavaScriptBridge.get_interface("window")
+	if window:
+		window.godotStartTVPowerUp = js_ready_callback
+	else:
+		push_warning("TV PowerUp: Could not get window interface for JS ready callback.")
+
+func _on_js_ready(args: Array) -> void:
+	"""Called from JavaScript when page is ready to power up TV"""
+	# Trigger TV power-up (only if not already powered up)
+	if not tv_powered_up:
+		# Check if JS provided a custom delay
+		var custom_delay: float = -1.0 # -1.0 means use export value
+		if args.size() >= 1:
+			# Extract delay from JavaScriptObject wrapper
+			var js_value = args[0]
+			if js_value is float or js_value is int:
+				custom_delay = float(js_value)
+				# Clamp between 0.0 and 3.0
+				custom_delay = clamp(custom_delay, 0.0, 3.0)
+		
+		start_tv_power_up(custom_delay)
+
+func start_tv_power_up(delay_override: float = -1.0) -> void:
+	"""Animate TV power-up effect on the screen shader, then start primary_screen intro
+	
+	Args:
+		delay_override: Custom delay before power-up. If -1.0 (default), uses pre_power_on_delay export value.
+	"""
+	# Prevent multiple power-ups
+	if tv_powered_up:
+		return
+	
+	tv_powered_up = true
+	
+	if not screen_shader_material:
+		push_warning("TV power-up: No screen shader material found")
+		# Fallback: start intro immediately if shader not available
+		if primary_screen and primary_screen.has_method("start_intro_sequence"):
+			primary_screen.start_intro_sequence()
+		return
+	
+	# Determine which delay to use
+	var actual_delay: float = pre_power_on_delay if delay_override < 0.0 else delay_override
+	
+	# Wait for pre-power-on delay
+	if actual_delay > 0.0:
+		await get_tree().create_timer(actual_delay).timeout
+	
+	# Animate power parameter from 0.0 to 1.0
+	var power_tween = create_tween()
+	power_tween.tween_method(
+		func(value: float):
+			screen_shader_material.set_shader_parameter("power", value),
+		0.0,
+		1.0,
+		power_up_duration
+	)
+	await power_tween.finished
+	
+	# Once power-up is complete, tell primary_screen to start its intro sequence
+	if primary_screen and primary_screen.has_method("start_intro_sequence"):
+		primary_screen.start_intro_sequence()

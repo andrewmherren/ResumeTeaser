@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dv5btjwpkt7x"]
+
+[ext_resource type="Shader" uid="uid://cdyvm27pov4s" path="res://TV/screen_shader.gdshader" id="1_go6qk"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_hq1ik"]
+viewport_path = NodePath("OverlayScreen")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_nfk4m"]
+viewport_path = NodePath("PostProcessScene")
+
+[resource]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("1_go6qk")
+shader_parameter/primary_texture = SubResource("ViewportTexture_nfk4m")
+shader_parameter/overlay_texture = SubResource("ViewportTexture_hq1ik")
+shader_parameter/overlay_alpha = 1.0
+shader_parameter/power = 0.0
