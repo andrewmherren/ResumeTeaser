@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://ct66v2m6ru4q5"]
 
 [ext_resource type="Script" uid="uid://cq5tfycp5g0rq" path="res://main_scene.gd" id="1_d5x1h"]
+[ext_resource type="PackedScene" uid="uid://dn4joxrotxwmt" path="res://js_event_bridge.tscn" id="2_nfk4m"]
 [ext_resource type="PackedScene" uid="uid://dyynttk5an33n" path="res://2DScreen/EffectsOverlay/overlay_screen.tscn" id="3_d5x1h"]
 [ext_resource type="PackedScene" uid="uid://dflo00oqokvaq" path="res://TV/primary_screen.tscn" id="3_hq1ik"]
 [ext_resource type="Material" uid="uid://b2brshogu6ksh" path="res://Assets/TV/tv_body.tres" id="4_hq1ik"]
@@ -209,16 +210,19 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_tihmp")
 
-[node name="Node3D" type="Node3D" unique_id=1691989099 node_paths=PackedStringArray("primary_screen", "screen_camera", "screen_display_mesh")]
+[node name="Node3D" type="Node3D" unique_id=1691989099 node_paths=PackedStringArray("primary_screen", "screen_camera", "screen_display_mesh", "js_bridge")]
 script = ExtResource("1_d5x1h")
 primary_screen = NodePath("PostProcessScene")
 screen_camera = NodePath("Camera3D")
 screen_display_mesh = NodePath("tv/picture")
+js_bridge = NodePath("JSEventBridge")
 screen_raycast_curvature_adjust_x = -1.0
 screen_raycast_curvature_adjust_y = 0.35
 pre_power_on_delay = null
 power_up_duration = 0.75
 wait_for_js_ready = null
+
+[node name="JSEventBridge" parent="." unique_id=1048140577 instance=ExtResource("2_nfk4m")]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=654011357]
 environment = SubResource("Environment_d5x1h")
@@ -238,8 +242,6 @@ size = Vector3(8.286987, 10.821808, 12.843506)
 [node name="OverlayScreen" parent="." unique_id=1022518901 instance=ExtResource("3_d5x1h")]
 
 [node name="PostProcessScene" parent="." unique_id=1988241288 instance=ExtResource("3_hq1ik")]
-intro_duration = null
-scene_fade_duration = null
 
 [node name="tv" type="Node3D" parent="." unique_id=1539472659]
 

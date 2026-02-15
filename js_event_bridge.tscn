@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dn4joxrotxwmt"]
+
+[ext_resource type="Script" path="res://js_event_bridge.gd" id="1_qw5ad"]
+
+[node name="JSEventBridge" type="Node"]
+script = ExtResource("1_qw5ad")

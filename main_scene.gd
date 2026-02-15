@@ -3,6 +3,7 @@ extends Node3D
 @export var primary_screen: ViewportInputHandler
 @export var screen_camera: Camera3D
 @export var screen_display_mesh: MeshInstance3D
+@export var js_bridge: JSEventBridge ## Reference to JSEventBridge node for web communication
 @export var screen_raycast_curvature_adjust_x: float = 0.0
 @export var screen_raycast_curvature_adjust_y: float = 0.0
 @export var pre_power_on_delay: float = 1.0 ## Delay before TV power-up animation starts
@@ -14,8 +15,6 @@ var main_viewport_size: Vector2
 var last_scaled_mouse_pos: Vector2 # Store for click handling
 var js_mouse_override: Vector2 = Vector2(-1, -1) # Mouse position from JavaScript
 var js_mouse_override_set: bool = false # Track whether JS has provided a position
-var js_mouse_callback: JavaScriptObject # Keep callback alive to prevent garbage collection
-var js_ready_callback: JavaScriptObject # Callback for JS ready signal
 var screen_shader_material: ShaderMaterial # TV screen shader material
 var tv_powered_up: bool = false # Track if TV has already powered up
 
@@ -30,10 +29,10 @@ func _ready() -> void:
 			# Start TV powered off
 			screen_shader_material.set_shader_parameter("power", 0.0)
 	
-	# Setup JavaScript callbacks for web builds
-	if OS.has_feature("web"):
-		_setup_js_mouse_tracking()
-		_setup_js_ready_callback()
+	# Setup JavaScript callbacks for web builds (if bridge is available)
+	if js_bridge != null and OS.has_feature("web"):
+		js_bridge.register_callback("godotSetMousePosition", _on_js_mouse_position)
+		js_bridge.register_callback("godotStartTVPowerUp", _on_js_ready)
 	
 	# Start TV power-up sequence (immediately if not waiting for JS, or on non-web builds)
 	if not wait_for_js_ready or not OS.has_feature("web"):
@@ -176,23 +175,6 @@ func _is_screen_collider(node: Node) -> bool:
 		current = current.get_parent()
 	return false
 
-func _setup_js_mouse_tracking() -> void:
-	"""Setup JavaScript callback that gets called from page-level mouse tracking"""
-	if not OS.has_feature("web"):
-		return
-	
-	# Create a callable that JavaScript can invoke
-	# CRITICAL: Store the callback as a member variable to prevent garbage collection!
-	js_mouse_callback = JavaScriptBridge.create_callback(_on_js_mouse_position)
-	
-	# Register the callback with the window object
-	var window = JavaScriptBridge.get_interface("window")
-	
-	if window:
-		window.godotSetMousePosition = js_mouse_callback
-	else:
-		push_warning("MouseTracking: Could not get window interface for JS callback.")
-
 func _on_js_mouse_position(args: Array) -> void:
 	"""Called from JavaScript with mouse position relative to canvas"""
 	if args.size() >= 1:
@@ -207,21 +189,6 @@ func _on_js_mouse_position(args: Array) -> void:
 		js_mouse_override_set = true
 	else:
 		push_warning("MouseTracking: JS callback received no args.")
-
-func _setup_js_ready_callback() -> void:
-	"""Setup JavaScript callback for page ready signal (e.g., TV scrolled into view)"""
-	if not OS.has_feature("web"):
-		return
-	
-	# Create callback for JS to signal it's ready to power up the TV
-	js_ready_callback = JavaScriptBridge.create_callback(_on_js_ready)
-	
-	# Register with window object
-	var window = JavaScriptBridge.get_interface("window")
-	if window:
-		window.godotStartTVPowerUp = js_ready_callback
-	else:
-		push_warning("TV PowerUp: Could not get window interface for JS ready callback.")
 
 func _on_js_ready(args: Array) -> void:
 	"""Called from JavaScript when page is ready to power up TV"""

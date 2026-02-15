@@ -4,6 +4,7 @@ extends ViewportInputHandler
 @export var scene_camera: Camera3D
 @export var mouse_target_marker: Marker3D
 @export var display_board_viewport: SubViewport
+@export var js_bridge: JSEventBridge ## Reference to JSEventBridge for web communication
 @export var point_at_marker: Marker3D # For arm IK - lerps between zone markers
 @export var default_pointer_target: Node3D # Target position when not in any zone
 @export var zones_config: Array[Zone] = []
@@ -80,32 +81,41 @@ func handle_mouse_click(viewport_pos: Vector2) -> void:
 			var action_name = clicked_zone.action.get_script().resource_path.get_file() if clicked_zone.action else "None"
 			print("Clicked zone: ", clicked_zone.zone_name, " action: ", action_name)
 		
-		# Check if this is a web handler action and publish to JS
-		if clicked_zone.action is WebHandlerAction:
-			_publish_zone_click(clicked_zone, viewport_pos)
+		# Publish zone click to JS - web actions publish full details, others publish generic notification
+		_publish_zone_click(clicked_zone, viewport_pos)
 		
 		# Execute the action
 		_execute_zone_action(clicked_zone)
 
 func _publish_zone_click(zone: Zone, viewport_pos: Vector2) -> void:
+	"""Publish zone click to JavaScript
+	
+	For WebHandlerAction: publishes full action details
+	For all other actions: publishes generic notification that TV is handling something
+	"""
 	if not publish_zone_clicks_to_js:
 		return
 	if not OS.has_feature("web"):
 		return
-	if not (zone.action is WebHandlerAction):
+	if js_bridge == null:
 		return
 	
-	var payload = {
-		"zone_name": zone.zone_name,
-		"action": int(zone.click_action),
-		"viewport_x": viewport_pos.x,
-		"viewport_y": viewport_pos.y
-	}
-	
-	var window = JavaScriptBridge.get_interface("window")
-	if window != null:
-		var json_string = JSON.stringify(payload)
-		JavaScriptBridge.eval("window.handleGodotZoneClick(" + json_string + ")")
+	if zone.action is WebHandlerAction:
+		# Web actions: send detailed payload to JS for web content to handle
+		var payload = {
+			"zone_name": zone.zone_name,
+			"action": int(zone.click_action),
+			"viewport_x": viewport_pos.x,
+			"viewport_y": viewport_pos.y
+		}
+		js_bridge.publish_event("handleGodotZoneClick", payload)
+	else:
+		# Non-web actions: send generic notification so JS can hide any web content
+		var payload = {
+			"zone_name": zone.zone_name,
+			"action_type": zone.action.get_script().resource_path.get_file().trim_suffix(".gd")
+		}
+		js_bridge.publish_event("handleGodotGenericAction", payload)
 
 func _execute_zone_action(zone: Zone) -> void:
 	"""Execute the action associated with a zone"""

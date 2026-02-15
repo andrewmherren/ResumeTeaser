@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://c5hf0knyk71ix" path="res://3DScreen/web_handler_action.gd" id="3_7oyp0"]
 [ext_resource type="Script" uid="uid://byr5qwx7xk68o" path="res://3DScreen/scene_switch_action.gd" id="4_ebsd4"]
 [ext_resource type="PackedScene" uid="uid://ieq4um1w3dcq" path="res://Assets/Andrew/andrew.tscn" id="4_emcy1"]
+[ext_resource type="PackedScene" uid="uid://dn4joxrotxwmt" path="res://js_event_bridge.tscn" id="5_ebsd4"]
 [ext_resource type="PackedScene" uid="uid://b4pvr53wbjayq" path="res://2DScreen/DisplayBoard/main_board.tscn" id="5_emcy1"]
 [ext_resource type="Script" uid="uid://dabqc7kugh1h2" path="res://2DScreen/DisplayBoard/display_board.gd" id="6_display_board_script"]
 
@@ -18,7 +19,7 @@ x = 230
 y = 115
 width = 225
 height = 45
-target_marker_path = NodePath("Marker1")
+target_marker_path = NodePath("Markers/Marker1")
 action = SubResource("Resource_au0wj")
 
 [sub_resource type="Resource" id="Resource_xcehk"]
@@ -31,7 +32,7 @@ x = 230
 y = 172
 width = 225
 height = 47
-target_marker_path = NodePath("Marker2")
+target_marker_path = NodePath("Markers/Marker2")
 action = SubResource("Resource_xcehk")
 
 [sub_resource type="Resource" id="Resource_ioa7d"]
@@ -44,7 +45,7 @@ x = 230
 y = 227
 width = 225
 height = 45
-target_marker_path = NodePath("Marker3")
+target_marker_path = NodePath("Markers/Marker3")
 action = SubResource("Resource_ioa7d")
 
 [sub_resource type="Resource" id="Resource_0cn6m"]
@@ -57,7 +58,7 @@ x = 230
 y = 285
 width = 225
 height = 50
-target_marker_path = NodePath("Marker4")
+target_marker_path = NodePath("Markers/Marker4")
 action = SubResource("Resource_0cn6m")
 
 [sub_resource type="Resource" id="Resource_wk4tb"]
@@ -70,7 +71,7 @@ x = 230
 y = 345
 width = 225
 height = 45
-target_marker_path = NodePath("Marker5")
+target_marker_path = NodePath("Markers/Marker5")
 action = SubResource("Resource_wk4tb")
 
 [sub_resource type="Resource" id="Resource_c0k3l"]
@@ -84,7 +85,7 @@ x = 315
 y = 395
 width = 80
 height = 20
-target_marker_path = NodePath("Marker6")
+target_marker_path = NodePath("Markers/Marker6")
 action = SubResource("Resource_c0k3l")
 metadata/_custom_type_script = "uid://mb2ktiul073c"
 
@@ -301,13 +302,14 @@ viewport_path = NodePath("DisplayBoardViewport")
 resource_local_to_scene = true
 albedo_texture = SubResource("ViewportTexture_4w0x1")
 
-[node name="3DScene" type="SubViewport" unique_id=2119502917 node_paths=PackedStringArray("scene_camera", "mouse_target_marker", "display_board_viewport", "point_at_marker", "default_pointer_target")]
+[node name="3DScene" type="SubViewport" unique_id=2119502917 node_paths=PackedStringArray("scene_camera", "mouse_target_marker", "display_board_viewport", "js_bridge", "point_at_marker", "default_pointer_target")]
 msaa_3d = 1
 render_target_update_mode = 4
 script = ExtResource("1_dhqid")
 scene_camera = NodePath("Camera3D")
 mouse_target_marker = NodePath("AndrewLookAtTarget")
 display_board_viewport = NodePath("DisplayBoardViewport")
+js_bridge = NodePath("JSEventBridge")
 point_at_marker = NodePath("PointAtTarget")
 default_pointer_target = NodePath("DefaultMarker")
 zones_config = Array[ExtResource("2_d478p")]([SubResource("Resource_emcy1"), SubResource("Resource_d478p"), SubResource("Resource_6bhet"), SubResource("Resource_7oyp0"), SubResource("Resource_ebsd4"), SubResource("Resource_3y3r0")])
@@ -316,6 +318,8 @@ target_distance = null
 debug_mouse_coords = null
 debug_zone_visualization = false
 publish_zone_clicks_to_js = null
+
+[node name="JSEventBridge" parent="." unique_id=1406526598 instance=ExtResource("5_ebsd4")]
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=349433850]
 transform = Transform3D(0.9960741, -0.004516159, -0.088408515, 0.0052161585, 0.9999569, 0.007688352, 0.08836997, -0.008119321, 0.99605465, 0.381, 1.371, 1.269)
@@ -326,6 +330,32 @@ transform = Transform3D(0.802349, 0, 0.5968552, 0, 1, 0, -0.5968552, 0, 0.802349
 look_at_target = NodePath("../AndrewLookAtTarget")
 left_arm_track_target = NodePath("../PointAtTarget")
 
+[node name="Markers" type="Node" parent="." unique_id=482621573]
+
+[node name="Marker1" type="Marker3D" parent="Markers" unique_id=1752568793]
+unique_name_in_owner = true
+transform = Transform3D(0.5851989, 0.35023433, 0.7313537, -0.5135413, 0.8580649, 0, -0.62754893, -0.3755803, 0.6819984, 0.687, 1.693, 0.047775626)
+
+[node name="Marker2" type="Marker3D" parent="Markers" unique_id=995883446]
+unique_name_in_owner = true
+transform = Transform3D(0.15825877, 0.65994084, 0.73446035, -0.54440016, 0.6788811, -0.49269545, -0.8237613, -0.321867, 0.46671075, 0.765873, 1.503, -0.031)
+
+[node name="Marker3" type="Marker3D" parent="Markers" unique_id=1827766882]
+unique_name_in_owner = true
+transform = Transform3D(0.15825878, 0.6599408, 0.7344604, -0.90044546, 0.4016757, -0.1668964, -0.4051567, -0.63492876, 0.6578095, 0.78961974, 1.34, -0.031)
+
+[node name="Marker4" type="Marker3D" parent="Markers" unique_id=958153291]
+unique_name_in_owner = true
+transform = Transform3D(-0.060678743, 0.7035421, 0.7080583, -0.9531444, 0.16978092, -0.25038, -0.29636765, -0.6900745, 0.6602751, 0.762, 1.138, -0.03052923)
+
+[node name="Marker5" type="Marker3D" parent="Markers" unique_id=532071333]
+unique_name_in_owner = true
+transform = Transform3D(-0.26340097, 0.8859847, 0.3816425, -0.84281373, -0.018874196, -0.53787434, -0.4693453, -0.46333015, 0.7516916, 0.762, 0.97316813, 0.047775626)
+
+[node name="Marker6" type="Marker3D" parent="Markers" unique_id=569020122]
+unique_name_in_owner = true
+transform = Transform3D(-0.14354345, 0.8686958, 0.47409156, -0.9684953, -0.22181508, 0.11320321, 0.20349982, -0.44290584, 0.87316793, 0.817, 0.768, -0.077)
+
 [node name="AndrewLookAtTarget" type="Marker3D" parent="." unique_id=831579786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.91871965, 0.7761359, 0.8795545)
 
@@ -334,30 +364,6 @@ transform = Transform3D(-0.23423336, -0.9625492, 0.13650542, 0.7612093, -0.26892
 
 [node name="DefaultMarker" type="Marker3D" parent="." unique_id=2067582160]
 transform = Transform3D(0.6795057, -0.7031849, 0.2092914, 0.69144636, 0.51841074, -0.5031423, 0.24530306, 0.4866018, 0.83847785, -0.06252268, 1.2954713, 0.5138093)
-
-[node name="Marker1" type="Marker3D" parent="." unique_id=1752568793]
-unique_name_in_owner = true
-transform = Transform3D(0.5851989, 0.35023433, 0.7313537, -0.5135413, 0.8580649, 0, -0.62754893, -0.3755803, 0.6819984, 0.687, 1.693, 0.047775626)
-
-[node name="Marker2" type="Marker3D" parent="." unique_id=995883446]
-unique_name_in_owner = true
-transform = Transform3D(0.15825877, 0.65994084, 0.73446035, -0.54440016, 0.6788811, -0.49269545, -0.8237613, -0.321867, 0.46671075, 0.765873, 1.503, -0.031)
-
-[node name="Marker3" type="Marker3D" parent="." unique_id=1827766882]
-unique_name_in_owner = true
-transform = Transform3D(0.15825878, 0.6599408, 0.7344604, -0.90044546, 0.4016757, -0.1668964, -0.4051567, -0.63492876, 0.6578095, 0.78961974, 1.34, -0.031)
-
-[node name="Marker4" type="Marker3D" parent="." unique_id=958153291]
-unique_name_in_owner = true
-transform = Transform3D(-0.060678743, 0.7035421, 0.7080583, -0.9531444, 0.16978092, -0.25038, -0.29636765, -0.6900745, 0.6602751, 0.762, 1.138, -0.03052923)
-
-[node name="Marker5" type="Marker3D" parent="." unique_id=532071333]
-unique_name_in_owner = true
-transform = Transform3D(-0.26340097, 0.8859847, 0.3816425, -0.84281373, -0.018874196, -0.53787434, -0.4693453, -0.46333015, 0.7516916, 0.762, 0.97316813, 0.047775626)
-
-[node name="Marker6" type="Marker3D" parent="." unique_id=569020122]
-unique_name_in_owner = true
-transform = Transform3D(-0.14354345, 0.8686958, 0.47409156, -0.9684953, -0.22181508, 0.11320321, 0.20349982, -0.44290584, 0.87316793, 0.817, 0.768, -0.077)
 
 [node name="room" type="Node3D" parent="." unique_id=2092910870]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.9761882, 0, -0.18939793)
