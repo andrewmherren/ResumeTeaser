@@ -37,14 +37,16 @@ enum GameState {
 }
 
 var primary_screen: Node
-var ball_velocity: Vector2 = Vector2(0.2, -1.0).normalized()
-var bricks: Dictionary = {}
-var bricks_remaining: int = 0
 var current_state: GameState = GameState.IDLE
 var last_mouse_viewport_pos: Vector2 = Vector2(256, 256)
 var win_label_runtime: Label = null
 var brick_labels: Dictionary = {}
 var countdown_label: Label = null
+
+# Physics and rules systems
+var physics: BreakoutPhysics
+var rules: BreakoutRules
+var bricks: Dictionary = {} # Reference for UI layer
 
 func _ready() -> void:
 	if ball == null or paddle == null or bricks_root == null or word_layer == null or reveal_overlay == null or continue_button == null or back_button == null:
@@ -66,6 +68,14 @@ func _ready() -> void:
 	_position_end_buttons()
 	if win_label != null:
 		win_label.visible = false
+	
+	# Initialize physics and rules systems
+	physics = BreakoutPhysics.new(playfield_size, ball_speed, paddle_width, paddle_height, paddle_y, ball_size, brick_top_padding)
+	physics.ball_missed.connect(_on_physics_ball_missed)
+	physics.ball_hit_brick.connect(_on_physics_ball_hit_brick)
+	
+	rules = BreakoutRules.new()
+	rules.game_won.connect(_on_game_won)
 	
 	# Note: primary_screen is set by parent after _ready(), so don't check here
 	
@@ -99,7 +109,7 @@ func _transition_state(new_state: GameState) -> void:
 	# State entry actions
 	match new_state:
 		GameState.IDLE:
-			ball.visible = true
+			ball.visible = false
 		GameState.COUNTDOWN:
 			if countdown_enabled:
 				_run_countdown()
@@ -112,7 +122,7 @@ func _transition_state(new_state: GameState) -> void:
 		GameState.RESPAWNING:
 			_run_respawn()
 		GameState.WON:
-			ball_velocity = Vector2.ZERO
+			physics.ball_velocity = Vector2.ZERO
 			_show_win_ui()
 
 func _run_countdown() -> void:
@@ -159,80 +169,22 @@ func _show_win_ui() -> void:
 		win_label_runtime = label
 
 func _physics_process(delta: float) -> void:
-	match current_state:
-		GameState.IDLE:
-			_update_paddle()
-		GameState.COUNTDOWN:
-			_update_paddle()
-		GameState.PLAYING:
-			_update_paddle()
-			_update_ball(delta)
-		GameState.RESPAWNING:
-			_update_paddle()
-		GameState.WON:
-			_update_paddle()
+	# Update paddle position
+	_update_paddle()
+	
+	# Update ball physics only during gameplay
+	if current_state == GameState.PLAYING:
+		physics.update(delta)
+		# Sync ball visibility only during gameplay
+		ball.visible = physics.is_ball_visible_in_playfield()
+	
+	# Always sync positions
+	ball.position = physics.ball_position
+	paddle.position = Vector2(physics.paddle_x, paddle_y)
 
 func _update_paddle() -> void:
-	var x = clamp(last_mouse_viewport_pos.x - (paddle_width * 0.5), 0.0, playfield_size.x - paddle_width)
-	paddle.position = Vector2(x, paddle_y)
-
-func _update_ball(delta: float) -> void:
-	var ball_pos = ball.position + (ball_velocity * ball_speed * delta)
-	var ball_rect = Rect2(ball_pos, ball.size)
-
-	# Walls
-	if ball_pos.x <= 0.0:
-		ball_pos.x = 0.0
-		ball_velocity.x = abs(ball_velocity.x)
-	if ball_pos.x + ball.size.x >= playfield_size.x:
-		ball_pos.x = playfield_size.x - ball.size.x
-		ball_velocity.x = - abs(ball_velocity.x)
-	var top_edge = max(0.0, brick_top_padding)
-	if ball_pos.y <= top_edge:
-		ball_pos.y = top_edge
-		ball_velocity.y = abs(ball_velocity.y)
-	if ball_pos.y > playfield_size.y:
-		_handle_miss()
-		return
-
-	# Paddle
-	var paddle_rect = Rect2(paddle.position, paddle.size)
-	ball_rect.position = ball_pos
-	if ball_velocity.y > 0.0 and ball_rect.intersects(paddle_rect):
-		ball_pos.y = paddle.position.y - ball.size.y
-		ball_velocity = _paddle_bounce(ball_pos)
-
-	# Bricks
-	ball_rect.position = ball_pos
-	for brick_id in bricks.keys():
-		var brick = bricks[brick_id]
-		if brick.is_broken:
-			continue
-		var brick_rect = Rect2(brick.position, brick.size)
-		if ball_rect.intersects(brick_rect):
-			var overlap_x = min(ball_rect.end.x, brick_rect.end.x) - max(ball_rect.position.x, brick_rect.position.x)
-			var overlap_y = min(ball_rect.end.y, brick_rect.end.y) - max(ball_rect.position.y, brick_rect.position.y)
-			if overlap_x < overlap_y:
-				ball_velocity.x *= -1.0
-				if ball_rect.position.x < brick_rect.position.x:
-					ball_pos.x = brick_rect.position.x - ball.size.x
-				else:
-					ball_pos.x = brick_rect.end.x
-			else:
-				ball_velocity.y *= -1.0
-				if ball_rect.position.y < brick_rect.position.y:
-					ball_pos.y = brick_rect.position.y - ball.size.y
-				else:
-					ball_pos.y = brick_rect.end.y
-			_brick_broken(brick_id)
-			break
-
-	ball.position = ball_pos
-
-func _handle_miss() -> void:
-	if current_state == GameState.RESPAWNING:
-		return
-	_transition_state(GameState.RESPAWNING)
+	"""Update paddle position based on mouse input"""
+	physics.set_paddle_position(last_mouse_viewport_pos.x)
 
 func set_active(active: bool) -> void:
 	"""Enable or pause gameplay updates based on scene visibility."""
@@ -245,41 +197,34 @@ func set_active(active: bool) -> void:
 		if current_state != GameState.WON:
 			_transition_state(GameState.IDLE)
 
-func _paddle_bounce(ball_pos: Vector2) -> Vector2:
-	var ball_center_x = ball_pos.x + (ball.size.x * 0.5)
-	var paddle_center_x = paddle.position.x + (paddle.size.x * 0.5)
-	var hit_ratio = (ball_center_x - paddle_center_x) / (paddle.size.x * 0.5)
-	var angle_deg: float
-	if hit_ratio <= -0.6:
-		angle_deg = -150.0
-	elif hit_ratio <= -0.2:
-		angle_deg = -135.0
-	elif hit_ratio <= 0.2:
-		angle_deg = -90.0
-	elif hit_ratio <= 0.6:
-		angle_deg = -45.0
-	else:
-		angle_deg = -30.0
-	return Vector2.from_angle(deg_to_rad(angle_deg)).normalized()
+func _on_physics_ball_missed() -> void:
+	"""Handle ball going past bottom (from physics system)"""
+	if current_state != GameState.RESPAWNING:
+		_transition_state(GameState.RESPAWNING)
 
-func _brick_broken(brick_id: String) -> void:
+
+func _on_physics_ball_hit_brick(brick_id: String, _collision_side: String) -> void:
+	"""Handle ball hitting a brick (from physics system)"""
+	_handle_brick_hit(brick_id)
+
+
+func _handle_brick_hit(brick_id: String) -> void:
+	"""Process brick hit and update UI"""
 	var brick = bricks[brick_id]
 	brick.break_brick()
+	
 	if reveal_overlay.has_method("reveal_brick"):
 		reveal_overlay.reveal_brick(brick_id)
+	
 	if brick_labels.has(brick_id):
 		var labels = brick_labels[brick_id]
 		if labels.has("word"):
 			labels["word"].visible = false
 		if labels.has("reveal"):
 			labels["reveal"].visible = true
-	bricks_remaining -= 1
-	if bricks_remaining <= 0:
-		_on_game_won()
-
-func _on_game_won() -> void:
-	_transition_state(GameState.WON)
-	game_won.emit()
+	
+	# Let rules system handle win condition
+	rules.on_brick_hit(brick_id)
 
 func _position_end_buttons() -> void:
 	if continue_button == null or back_button == null:
@@ -303,6 +248,11 @@ func _on_back_pressed() -> void:
 	if primary_screen != null:
 		primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_3D)
 
+func _on_game_won() -> void:
+	"""Handle game won (from rules system)"""
+	_transition_state(GameState.WON)
+	game_won.emit()
+
 func handle_mouse_input(viewport_pos: Vector2) -> void:
 	"""Receive mouse position updates from primary_screen"""
 	last_mouse_viewport_pos = viewport_pos
@@ -315,13 +265,12 @@ func handle_mouse_click(viewport_pos: Vector2) -> void:
 		_on_back_pressed()
 
 func _reset_ball() -> void:
-	var angle = respawn_angle_deg + randf_range(-respawn_angle_variance_deg, respawn_angle_variance_deg)
-	angle = clamp(angle, -170.0, -10.0)
-	ball_velocity = Vector2.from_angle(deg_to_rad(angle)).normalized()
-	ball.position = Vector2((playfield_size.x - ball.size.x) * 0.5, paddle_y - 30.0)
-	ball.visible = true
+	"""Reset ball to starting position with random angle"""
+	physics.reset_ball(respawn_angle_deg, respawn_angle_variance_deg)
+	ball.position = physics.ball_position
 
 func _reset_game() -> void:
+	"""Reset entire game state"""
 	_build_bricks()
 	_reset_ball()
 	_transition_state(GameState.COUNTDOWN)
@@ -343,6 +292,7 @@ func _get_countdown_label() -> Label:
 	return label
 
 func _build_bricks() -> void:
+	"""Build brick grid and register with game systems"""
 	for child in bricks_root.get_children():
 		child.queue_free()
 	for child in word_layer.get_children():
@@ -365,6 +315,7 @@ func _build_bricks() -> void:
 	var font_size = word_layer.get_theme_font_size("font_size")
 	var default_text_size = Vector2(64.0, 20.0)
 	var reveal_data: Dictionary = {}
+	var physics_bricks: Dictionary = {} # For physics system
 
 	var current_y = brick_top_padding
 	for row_index in row_indices:
@@ -419,6 +370,10 @@ func _build_bricks() -> void:
 			brick.brick_broken.connect(_on_brick_signal)
 			bricks_root.add_child(brick)
 			bricks[brick_id] = brick
+			
+			# Register with physics system
+			physics_bricks[brick_id] = {"position": Vector2(brick_x, brick_y), "size": Vector2(brick_width, brick_height), "is_broken": false}
+			
 			reveal_data[brick_id] = [rect]
 			var text_y = current_y + ((row_height - word_size.y) * 0.5)
 			var word_x = brick_x + ((brick_width - word_size.x) * 0.5)
@@ -434,7 +389,10 @@ func _build_bricks() -> void:
 
 		current_y += row_height + brick_gap
 
-	bricks_remaining = bricks.size()
+	# Register with physics and rules systems
+	physics.bricks = physics_bricks
+	rules.register_bricks(physics_bricks)
+	
 	if reveal_overlay.has_method("setup"):
 		reveal_overlay.setup(reveal_data)
 
