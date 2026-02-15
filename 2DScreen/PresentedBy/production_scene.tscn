@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://tvcuenbopvoy"]
 
 [ext_resource type="Theme" uid="uid://ja6v8c2jtxjo" path="res://Assets/RetroNewsTheme.tres" id="1_3rtxi"]
-[ext_resource type="Texture2D" uid="uid://butg50as24y8o" path="res://2DScreen/Presents/logo.png" id="2_bljbk"]
-[ext_resource type="Shader" uid="uid://b25q4i8lcr4tc" path="res://2DScreen/Presents/tint_shader.gdshader" id="2_p1hlu"]
+[ext_resource type="Texture2D" uid="uid://butg50as24y8o" path="res://2DScreen/PresentedBy/logo.png" id="2_bljbk"]
+[ext_resource type="Shader" uid="uid://b25q4i8lcr4tc" path="res://2DScreen/PresentedBy/tint_shader.gdshader" id="2_p1hlu"]
 [ext_resource type="FontFile" uid="uid://cjopt5hpkndb4" path="res://Assets/GreatVibes-Regular.ttf" id="2_rwugf"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rwugf"]

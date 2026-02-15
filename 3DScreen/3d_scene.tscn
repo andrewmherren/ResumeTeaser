@@ -77,6 +77,7 @@ action = SubResource("Resource_wk4tb")
 [sub_resource type="Resource" id="Resource_c0k3l"]
 script = ExtResource("4_ebsd4")
 target_scene = 2
+metadata/_custom_type_script = "uid://byr5qwx7xk68o"
 
 [sub_resource type="Resource" id="Resource_3y3r0"]
 script = ExtResource("2_d478p")
@@ -311,13 +312,9 @@ mouse_target_marker = NodePath("AndrewLookAtTarget")
 display_board_viewport = NodePath("DisplayBoardViewport")
 js_bridge = NodePath("JSEventBridge")
 point_at_marker = NodePath("PointAtTarget")
-default_pointer_target = NodePath("DefaultMarker")
+default_pointer_target = NodePath("Markers/DefaultMarker")
 zones_config = Array[ExtResource("2_d478p")]([SubResource("Resource_emcy1"), SubResource("Resource_d478p"), SubResource("Resource_6bhet"), SubResource("Resource_7oyp0"), SubResource("Resource_ebsd4"), SubResource("Resource_3y3r0")])
-lerp_duration = null
-target_distance = null
-debug_mouse_coords = null
 debug_zone_visualization = false
-publish_zone_clicks_to_js = null
 
 [node name="JSEventBridge" parent="." unique_id=1406526598 instance=ExtResource("5_ebsd4")]
 
@@ -356,14 +353,14 @@ transform = Transform3D(-0.26340097, 0.8859847, 0.3816425, -0.84281373, -0.01887
 unique_name_in_owner = true
 transform = Transform3D(-0.14354345, 0.8686958, 0.47409156, -0.9684953, -0.22181508, 0.11320321, 0.20349982, -0.44290584, 0.87316793, 0.817, 0.768, -0.077)
 
+[node name="DefaultMarker" type="Marker3D" parent="Markers" unique_id=2067582160]
+transform = Transform3D(0.6795057, -0.7031849, 0.2092914, 0.69144636, 0.51841074, -0.5031423, 0.24530306, 0.4866018, 0.83847785, -0.06252268, 1.2954713, 0.5138093)
+
 [node name="AndrewLookAtTarget" type="Marker3D" parent="." unique_id=831579786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.91871965, 0.7761359, 0.8795545)
 
 [node name="PointAtTarget" type="Marker3D" parent="." unique_id=1425904597]
 transform = Transform3D(-0.23423336, -0.9625492, 0.13650542, 0.7612093, -0.2689264, -0.59011775, 0.60472727, -0.034316063, 0.795693, -0.16534537, 0.864619, 0.2850941)
-
-[node name="DefaultMarker" type="Marker3D" parent="." unique_id=2067582160]
-transform = Transform3D(0.6795057, -0.7031849, 0.2092914, 0.69144636, 0.51841074, -0.5031423, 0.24530306, 0.4866018, 0.83847785, -0.06252268, 1.2954713, 0.5138093)
 
 [node name="room" type="Node3D" parent="." unique_id=2092910870]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.9761882, 0, -0.18939793)

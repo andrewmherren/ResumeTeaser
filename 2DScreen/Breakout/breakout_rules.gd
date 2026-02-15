@@ -45,13 +45,3 @@ func reset() -> void:
 	for brick_id in bricks.keys():
 		bricks[brick_id]["is_broken"] = false
 	bricks_remaining = bricks.size()
-
-
-func get_remaining_brick_count() -> int:
-	"""Get number of unbroken bricks"""
-	return bricks_remaining
-
-
-func has_won() -> bool:
-	"""Check if game is won"""
-	return bricks_remaining <= 0

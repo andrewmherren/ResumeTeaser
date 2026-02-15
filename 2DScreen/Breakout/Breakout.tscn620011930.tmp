@@ -1,0 +1,177 @@
+[gd_scene format=3 uid="uid://ctx58h70fys8e"]
+
+[ext_resource type="Script" uid="uid://cqjcra0qqqfxc" path="res://2DScreen/Breakout/breakout_game.gd" id="1_game"]
+[ext_resource type="Script" uid="uid://de62pcjfi2xtd" path="res://2DScreen/Breakout/reveal_overlay.gd" id="2_overlay"]
+[ext_resource type="Script" uid="uid://jqna8lgqc5ip" path="res://2DScreen/Breakout/brick_data.gd" id="3_7nlhk"]
+[ext_resource type="Script" uid="uid://bm4a361crvycq" path="res://2DScreen/Breakout/breakout_scene.gd" id="3_root"]
+
+[sub_resource type="Resource" id="Resource_7nlhk"]
+script = ExtResource("3_7nlhk")
+word = "SYSTEM"
+reveal_word = "SYSTEM"
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_vie5l"]
+script = ExtResource("3_7nlhk")
+word = "ARCHITECT"
+reveal_word = "ARCHITECT"
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_5dsg2"]
+script = ExtResource("3_7nlhk")
+word = "AWS"
+reveal_word = "AWS"
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_op00w"]
+script = ExtResource("3_7nlhk")
+word = "SCALE"
+reveal_word = "SCALE"
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_dn6k6"]
+script = ExtResource("3_7nlhk")
+word = "PRAGMATIST"
+reveal_word = "PRAGMATIST"
+row = 1
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_0qjvt"]
+script = ExtResource("3_7nlhk")
+word = "GENERALIST"
+reveal_word = "GENERALIST"
+row = 1
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_jf1co"]
+script = ExtResource("3_7nlhk")
+word = "BUILDER"
+reveal_word = "BUILDER"
+row = 1
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_o5gea"]
+script = ExtResource("3_7nlhk")
+word = "MENTOR"
+reveal_word = "MENTOR"
+row = 1
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_nw8o6"]
+script = ExtResource("3_7nlhk")
+word = "LEADER"
+reveal_word = "LEADER"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_tsdqm"]
+script = ExtResource("3_7nlhk")
+word = "COMPLEX"
+reveal_word = "SIMPLE"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_qa5th"]
+script = ExtResource("3_7nlhk")
+word = "HARD"
+reveal_word = "EASY"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_ns3kr"]
+script = ExtResource("3_7nlhk")
+word = "START"
+reveal_word = "END"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[node name="BreakoutScene" type="SubViewport" unique_id=973856488 node_paths=PackedStringArray("playfield")]
+render_target_update_mode = 4
+script = ExtResource("3_root")
+playfield = NodePath("Breakout/Playfield")
+
+[node name="Breakout" type="CanvasLayer" parent="." unique_id=1657784733]
+
+[node name="Playfield" type="Control" parent="Breakout" unique_id=1327263880 node_paths=PackedStringArray("ball", "paddle", "bricks_root", "word_layer", "reveal_overlay", "continue_button", "back_button")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+script = ExtResource("1_game")
+ball_speed = 300.0
+paddle_width = 64.0
+paddle_y = 415.0
+respawn_delay = 1.0
+brick_top_padding = 60.0
+brick_text_padding = Vector2(8, 2)
+brick_gap = 2.0
+bricks_data = Array[ExtResource("3_7nlhk")]([SubResource("Resource_7nlhk"), SubResource("Resource_vie5l"), SubResource("Resource_5dsg2"), SubResource("Resource_op00w"), SubResource("Resource_dn6k6"), SubResource("Resource_0qjvt"), SubResource("Resource_jf1co"), SubResource("Resource_o5gea"), SubResource("Resource_nw8o6"), SubResource("Resource_tsdqm"), SubResource("Resource_qa5th"), SubResource("Resource_ns3kr")])
+ball = NodePath("Ball")
+paddle = NodePath("Paddle")
+bricks_root = NodePath("Bricks")
+word_layer = NodePath("WordLayer")
+reveal_overlay = NodePath("RevealOverlay")
+continue_button = NodePath("UI/ContinueButton")
+back_button = NodePath("UI/BackButton")
+
+[node name="Background" type="ColorRect" parent="Breakout/Playfield" unique_id=935590455]
+layout_mode = 0
+offset_right = 512.0
+offset_bottom = 512.0
+color = Color(0.06, 0.06, 0.08, 1)
+
+[node name="WordLayer" type="Control" parent="Breakout/Playfield" unique_id=1234567891]
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+mouse_filter = 2
+
+[node name="RevealOverlay" type="Control" parent="Breakout/Playfield" unique_id=1234567892]
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+mouse_filter = 2
+script = ExtResource("2_overlay")
+overlay_y_offset = 50.0
+
+[node name="Bricks" type="Control" parent="Breakout/Playfield" unique_id=1234567893]
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+mouse_filter = 2
+
+[node name="Ball" type="ColorRect" parent="Breakout/Playfield" unique_id=1234567894]
+layout_mode = 0
+offset_right = 10.0
+offset_bottom = 10.0
+color = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Paddle" type="ColorRect" parent="Breakout/Playfield" unique_id=1234567895]
+layout_mode = 0
+offset_right = 90.0
+offset_bottom = 12.0
+color = Color(0.75, 0.9, 1, 1)
+
+[node name="UI" type="Control" parent="Breakout/Playfield" unique_id=460904235]
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+mouse_filter = 2
+
+[node name="ContinueButton" type="Button" parent="Breakout/Playfield/UI" unique_id=1234567896]
+visible = false
+layout_mode = 0
+offset_left = 196.0
+offset_top = 452.0
+offset_right = 316.0
+offset_bottom = 486.0
+text = "Continue"
+
+[node name="BackButton" type="Button" parent="Breakout/Playfield/UI" unique_id=1234567897]
+visible = false
+layout_mode = 0
+offset_left = 196.0
+offset_top = 452.0
+offset_right = 316.0
+offset_bottom = 486.0
+text = "Back"

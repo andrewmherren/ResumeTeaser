@@ -2,6 +2,7 @@ extends SubViewport
 
 ## Manages DisplayBoard content by switching between different CanvasLayer panels.
 ## Each content panel should be a child CanvasLayer with a unique name as its identifier.
+## Note: not currently used but maybe in the future?
 
 ## Dictionary mapping content IDs to their CanvasLayer nodes
 ## Populated automatically in _ready() by discovering child CanvasLayers

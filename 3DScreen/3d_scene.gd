@@ -1,6 +1,6 @@
 extends ViewportInputHandler
 
-@export var primary_screen: Node # Reference to primary_screen for scene switching
+@export var primary_scene: Node # Reference to primary_scene for scene switching
 @export var scene_camera: Camera3D
 @export var mouse_target_marker: Marker3D
 @export var display_board_viewport: SubViewport
@@ -9,10 +9,10 @@ extends ViewportInputHandler
 @export var default_pointer_target: Node3D # Target position when not in any zone
 @export var zones_config: Array[Zone] = []
 @export var lerp_duration: float = 0.5
-@export var target_distance: float = 2.0
 @export var debug_mouse_coords: bool = false
-@export var debug_zone_visualization: bool = true
-@export var publish_zone_clicks_to_js: bool = true
+@export var debug_zone_visualization: bool = false
+
+const target_distance: float = 2.0 # Distance from camera for head tracking when ray doesn't hit plane
 
 var target_plane_origin: Vector3
 var debug_frame_count: int = 0
@@ -43,6 +43,7 @@ func _ready() -> void:
 		_setup_debug_visualization()
 
 func _process(delta: float) -> void:
+	# if pointer is lerping towards a target, continue the lerp
 	if not is_at_target and point_at_marker != null:
 		lerp_progress += delta / lerp_duration
 		var lerp_amount = clamp(lerp_progress, 0.0, 1.0)
@@ -53,13 +54,37 @@ func _process(delta: float) -> void:
 			is_at_target = true
 			lerp_progress = 0.0
 
+##
+## Utility methods
+##
 func _find_zone_for_viewport_pos(viewport_pos: Vector2) -> Zone:
+	"""Check if the given viewport position is within any defined zones and return that zone"""
 	var pos_i = Vector2i(int(viewport_pos.x), int(viewport_pos.y))
 	for zone in zones_config:
 		if zone.rect.has_point(pos_i):
 			return zone
 	return null
 
+func _viewport_to_world(viewport_pos: Vector2) -> Vector3:
+	"""Convert a viewport position to world space on the target plane"""
+	if scene_camera == null:
+		return Vector3.ZERO
+	
+	var ray_origin = scene_camera.project_ray_origin(viewport_pos)
+	var ray_direction = scene_camera.project_ray_normal(viewport_pos)
+	var plane_normal = - scene_camera.global_transform.basis.z
+	var denom = ray_direction.dot(plane_normal)
+	
+	if abs(denom) > 0.0001:
+		var t = (target_plane_origin - ray_origin).dot(plane_normal) / denom
+		if t > 0.0:
+			return ray_origin + ray_direction * t
+	
+	return target_plane_origin
+
+##
+## Mouse movement handling
+##
 func handle_mouse_input(viewport_pos: Vector2) -> void:
 	"""Main entry point for mouse viewport position updates"""
 	if scene_camera == null or mouse_target_marker == null:
@@ -69,65 +94,6 @@ func handle_mouse_input(viewport_pos: Vector2) -> void:
 	
 	_update_zone_and_arm_marker(viewport_pos)
 	_update_head_target_marker(viewport_pos)
-
-func handle_mouse_click(viewport_pos: Vector2) -> void:
-	"""Handle click events in zones"""
-	var clicked_zone = _find_zone_for_viewport_pos(viewport_pos)
-	if clicked_zone != null:
-		if _is_debug:
-			var action_name = clicked_zone.action.get_script().resource_path.get_file() if clicked_zone.action else "None"
-			print("Clicked zone: ", clicked_zone.zone_name, " action: ", action_name)
-		
-		# Publish zone click to JS - web actions publish full details, others publish generic notification
-		_publish_zone_click(clicked_zone, viewport_pos)
-		
-		# Execute the action
-		_execute_zone_action(clicked_zone)
-
-func _publish_zone_click(zone: Zone, viewport_pos: Vector2) -> void:
-	"""Publish zone click to JavaScript
-	
-	For WebHandlerAction: publishes full action details
-	For all other actions: publishes generic notification that TV is handling something
-	"""
-	if not publish_zone_clicks_to_js:
-		return
-	if not OS.has_feature("web"):
-		return
-	if js_bridge == null:
-		return
-	
-	if zone.action is WebHandlerAction:
-		# Web actions: send detailed payload to JS for web content to handle
-		var payload = {
-			"zone_name": zone.zone_name,
-			"action": int(zone.click_action),
-			"viewport_x": viewport_pos.x,
-			"viewport_y": viewport_pos.y
-		}
-		js_bridge.publish_event("handleGodotZoneClick", payload)
-	else:
-		# Non-web actions: send generic notification so JS can hide any web content
-		var payload = {
-			"zone_name": zone.zone_name,
-			"action_type": zone.action.get_script().resource_path.get_file().trim_suffix(".gd")
-		}
-		js_bridge.publish_event("handleGodotGenericAction", payload)
-
-func _execute_zone_action(zone: Zone) -> void:
-	"""Execute the action associated with a zone"""
-	if zone.action == null:
-		return
-	
-	# Prepare execution context with references to needed nodes
-	var context = {
-		"primary_screen": primary_screen,
-		"display_board_viewport": display_board_viewport,
-		"scene_3d": self
-	}
-	
-	# Execute the action
-	zone.action.execute(context)
 
 func _update_zone_and_arm_marker(viewport_pos: Vector2) -> void:
 	"""Handle 2D zone detection for discrete arm pointing"""
@@ -197,6 +163,68 @@ func _update_head_target_marker(viewport_pos: Vector2) -> void:
 					print("  Zone '", zone.zone_name, "': rect=", zone_rect, " hit=", is_hit)
 				debug_frame_count = 0
 
+##
+## Mouse click handling
+##
+func handle_mouse_click(viewport_pos: Vector2) -> void:
+	"""Handle click events in zones"""
+	var clicked_zone = _find_zone_for_viewport_pos(viewport_pos)
+	if clicked_zone != null:
+		if _is_debug:
+			var action_name = clicked_zone.action.get_script().resource_path.get_file() if clicked_zone.action else "None"
+			print("Clicked zone: ", clicked_zone.zone_name, " action: ", action_name)
+		
+		# Publish zone click to JS - web actions publish full details, others publish generic notification
+		_publish_zone_click(clicked_zone, viewport_pos)
+
+		_execute_zone_action(clicked_zone)
+
+func _publish_zone_click(zone: Zone, viewport_pos: Vector2) -> void:
+	"""Publish zone click to JavaScript
+	
+	For WebHandlerAction: publishes full action details
+	For all other actions: publishes generic notification that TV is handling something
+	"""
+	if not OS.has_feature("web"):
+		return
+	if js_bridge == null:
+		return
+	
+	if zone.action is WebHandlerAction:
+		# Web actions: send detailed payload to JS for web content to handle
+		var payload = {
+			"zone_name": zone.zone_name,
+			"action": int(zone.click_action),
+			"viewport_x": viewport_pos.x,
+			"viewport_y": viewport_pos.y
+		}
+		js_bridge.publish_event("handleGodotZoneClick", payload)
+	else:
+		# Non-web actions: send generic notification so JS can hide any web content
+		var payload = {
+			"zone_name": zone.zone_name,
+			"action_type": zone.action.get_script().resource_path.get_file().trim_suffix(".gd")
+		}
+		js_bridge.publish_event("handleGodotGenericAction", payload)
+
+func _execute_zone_action(zone: Zone) -> void:
+	"""Execute the action associated with a zone"""
+	if zone.action == null:
+		return
+	
+	# Prepare execution context with references to needed nodes
+	var context = {
+		"primary_scene": primary_scene,
+		"display_board_viewport": display_board_viewport,
+		"scene_3d": self
+	}
+	
+	# Execute the action
+	zone.action.execute(context)
+
+##
+## Debug visualization methods
+##
 func _setup_debug_visualization() -> void:
 	# Create meshes for each zone rectangle
 	for zone in zones_config:
@@ -242,23 +270,6 @@ func _update_debug_visualization(viewport_pos: Vector2, _ray_origin: Vector3, _r
 			material.albedo_color = Color(1, 1, 0, 0.5) # Yellow with transparency
 		# Solid material is sufficient for zone outlines at this stage.
 		mesh_instance.set_material_override(material)
-
-func _viewport_to_world(viewport_pos: Vector2) -> Vector3:
-	"""Convert a viewport position to world space on the target plane"""
-	if scene_camera == null:
-		return Vector3.ZERO
-	
-	var ray_origin = scene_camera.project_ray_origin(viewport_pos)
-	var ray_direction = scene_camera.project_ray_normal(viewport_pos)
-	var plane_normal = - scene_camera.global_transform.basis.z
-	var denom = ray_direction.dot(plane_normal)
-	
-	if abs(denom) > 0.0001:
-		var t = (target_plane_origin - ray_origin).dot(plane_normal) / denom
-		if t > 0.0:
-			return ray_origin + ray_direction * t
-	
-	return target_plane_origin
 
 func _create_rectangle_mesh(corners: Array) -> Mesh:
 	"""Create a simple rectangle mesh from 4 corners in world space"""

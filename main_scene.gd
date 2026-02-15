@@ -1,6 +1,6 @@
 extends Node3D
 
-@export var primary_screen: ViewportInputHandler
+@export var primary_scene: ViewportInputHandler
 @export var screen_camera: Camera3D
 @export var screen_display_mesh: MeshInstance3D
 @export var js_bridge: JSEventBridge ## Reference to JSEventBridge node for web communication
@@ -8,7 +8,6 @@ extends Node3D
 @export var screen_raycast_curvature_adjust_y: float = 0.0
 @export var pre_power_on_delay: float = 1.0 ## Delay before TV power-up animation starts
 @export var power_up_duration: float = 1.0 ## Duration of TV power-up animation
-@export var wait_for_js_ready: bool = true ## If true, waits for JavaScript to call startTVPowerUp() before powering on
 
 var main_viewport: Viewport
 var main_viewport_size: Vector2
@@ -22,7 +21,7 @@ func _ready() -> void:
 	main_viewport = get_viewport()
 	main_viewport_size = main_viewport.get_visible_rect().size
 	
-	# Get the TV screen shader material
+	# Setup the TV screen shader material
 	if screen_display_mesh != null:
 		screen_shader_material = screen_display_mesh.get_active_material(0) as ShaderMaterial
 		if screen_shader_material:
@@ -34,18 +33,18 @@ func _ready() -> void:
 		js_bridge.register_callback("godotSetMousePosition", _on_js_mouse_position)
 		js_bridge.register_callback("godotStartTVPowerUp", _on_js_ready)
 	
-	# Start TV power-up sequence (immediately if not waiting for JS, or on non-web builds)
-	if not wait_for_js_ready or not OS.has_feature("web"):
+	# Start TV power-up sequence (immediately if on non-web builds)
+	if not OS.has_feature("web"):
 		start_tv_power_up()
 
 func _input(event: InputEvent) -> void:
 	"""Handle mouse click events and pass to primary screen"""
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if primary_screen != null:
-			primary_screen.handle_mouse_click(last_scaled_mouse_pos)
+		if primary_scene != null:
+			primary_scene.handle_mouse_click(last_scaled_mouse_pos)
 
 func _process(_delta: float) -> void:
-	if primary_screen == null:
+	if primary_scene == null:
 		return
 	
 	var raw_mouse_pos: Vector2
@@ -74,17 +73,17 @@ func _process(_delta: float) -> void:
 			mouse_pos.y / main_viewport_size.y
 		)
 
-	var primary_screen_size = primary_screen.size
+	var primary_scene_size = primary_scene.size
 	var scaled_mouse_pos = Vector2(
-		screen_uv.x * primary_screen_size.x,
-		screen_uv.y * primary_screen_size.y
+		screen_uv.x * primary_scene_size.x,
+		screen_uv.y * primary_scene_size.y
 	)
 	
 	# Store for click handling
 	last_scaled_mouse_pos = scaled_mouse_pos
 
-	# Pass the mapped position to primary_screen
-	primary_screen.handle_mouse_input(scaled_mouse_pos)
+	# Pass the mapped position to primary_scene
+	primary_scene.handle_mouse_input(scaled_mouse_pos)
 
 func _raycast_to_screen(mouse_pos: Vector2) -> Variant:
 	"""Raycast from main camera through mouse position to TV screen collision.
@@ -207,7 +206,7 @@ func _on_js_ready(args: Array) -> void:
 		start_tv_power_up(custom_delay)
 
 func start_tv_power_up(delay_override: float = -1.0) -> void:
-	"""Animate TV power-up effect on the screen shader, then start primary_screen intro
+	"""Animate TV power-up effect on the screen shader, then start primary_scene intro
 	
 	Args:
 		delay_override: Custom delay before power-up. If -1.0 (default), uses pre_power_on_delay export value.
@@ -221,8 +220,8 @@ func start_tv_power_up(delay_override: float = -1.0) -> void:
 	if not screen_shader_material:
 		push_warning("TV power-up: No screen shader material found")
 		# Fallback: start intro immediately if shader not available
-		if primary_screen:
-			primary_screen.start_intro_sequence()
+		if primary_scene:
+			primary_scene.start_intro_sequence()
 		return
 	
 	# Determine which delay to use
@@ -243,6 +242,6 @@ func start_tv_power_up(delay_override: float = -1.0) -> void:
 	)
 	await power_tween.finished
 	
-	# Once power-up is complete, tell primary_screen to start its intro sequence
-	if primary_screen:
-		primary_screen.start_intro_sequence()
+	# Once power-up is complete, tell primary_scene to start its intro sequence
+	if primary_scene:
+		primary_scene.start_intro_sequence()

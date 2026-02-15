@@ -1,16 +1,16 @@
 [gd_scene format=3 uid="uid://dflo00oqokvaq"]
 
 [ext_resource type="PackedScene" uid="uid://wn5fje83oi4h" path="res://3DScreen/3d_scene.tscn" id="2_cjuvx"]
-[ext_resource type="PackedScene" uid="uid://chxx6kbxq16s7" path="res://2DScreen/Presents/2d_scene.tscn" id="2_eo1l0"]
+[ext_resource type="PackedScene" uid="uid://chxx6kbxq16s7" path="res://2DScreen/PresentedBy/presented_by_scene.tscn" id="2_eo1l0"]
 [ext_resource type="PackedScene" uid="uid://ctx58h70fys8e" path="res://2DScreen/Breakout/Breakout.tscn" id="3_breakout"]
-[ext_resource type="Script" uid="uid://drdodhigc46ov" path="res://TV/primary_screen.gd" id="3_primsc"]
+[ext_resource type="Script" uid="uid://drdodhigc46ov" path="res://TV/primary_scene.gd" id="3_primsc"]
 [ext_resource type="Shader" uid="uid://bh80j4ce5nko2" path="res://TV/post_process_shader.gdshader" id="6_pv53j"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_atmnb"]
 resource_local_to_scene = true
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_bdbl8"]
-viewport_path = NodePath("PrimaryScene")
+viewport_path = NodePath("SceneSelector")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cjuvx"]
 resource_local_to_scene = true
@@ -23,7 +23,7 @@ shader_parameter/h_drift_strength = 1.0
 shader_parameter/drift_speed = 1.0
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_eo1l0"]
-viewport_path = NodePath("2DScene")
+viewport_path = NodePath("PresentedByScene")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bdbl8"]
 shader = ExtResource("6_pv53j")
@@ -49,12 +49,12 @@ shader_parameter/drift_speed = 0.0
 [sub_resource type="ViewportTexture" id="ViewportTexture_pv53j"]
 viewport_path = NodePath("BreakoutScene")
 
-[node name="PostProcessScene" type="SubViewport" unique_id=1988241288 node_paths=PackedStringArray("screen_2d_texture_rect", "screen_3d_texture_rect", "screen_breakout_texture_rect", "scene_3d_viewport", "scene_breakout_viewport")]
+[node name="PrimaryScene" type="SubViewport" unique_id=1988241288 node_paths=PackedStringArray("screen_presented_by_texture_rect", "screen_3d_texture_rect", "screen_breakout_texture_rect", "scene_3d_viewport", "scene_breakout_viewport")]
 render_target_update_mode = 4
 script = ExtResource("3_primsc")
-screen_2d_texture_rect = NodePath("PrimaryScene/2DSceneTexture")
-screen_3d_texture_rect = NodePath("PrimaryScene/3DSceneTexture")
-screen_breakout_texture_rect = NodePath("PrimaryScene/BreakoutTexture")
+screen_presented_by_texture_rect = NodePath("SceneSelector/PresentedBySceneTexture")
+screen_3d_texture_rect = NodePath("SceneSelector/3DSceneTexture")
+screen_breakout_texture_rect = NodePath("SceneSelector/BreakoutTexture")
 scene_3d_viewport = NodePath("3DScene")
 scene_breakout_viewport = NodePath("BreakoutScene")
 
@@ -71,36 +71,36 @@ offset_right = 512.0
 offset_bottom = 512.0
 texture = SubResource("ViewportTexture_bdbl8")
 
-[node name="2DScene" parent="." unique_id=1762431720 instance=ExtResource("2_eo1l0")]
+[node name="PresentedByScene" parent="." unique_id=1762431720 instance=ExtResource("2_eo1l0")]
 unique_name_in_owner = true
 
-[node name="3DScene" parent="." unique_id=2119502917 node_paths=PackedStringArray("primary_screen") instance=ExtResource("2_cjuvx")]
+[node name="3DScene" parent="." unique_id=2119502917 node_paths=PackedStringArray("primary_scene") instance=ExtResource("2_cjuvx")]
 unique_name_in_owner = true
 own_world_3d = true
 transparent_bg = true
-primary_screen = NodePath("..")
+primary_scene = NodePath("..")
 
-[node name="BreakoutScene" parent="." unique_id=1044216828 node_paths=PackedStringArray("primary_screen") instance=ExtResource("3_breakout")]
+[node name="BreakoutScene" parent="." unique_id=1044216828 node_paths=PackedStringArray("primary_scene") instance=ExtResource("3_breakout")]
 unique_name_in_owner = true
-primary_screen = NodePath("..")
+primary_scene = NodePath("..")
 
-[node name="PrimaryScene" type="SubViewport" parent="." unique_id=796862963]
+[node name="SceneSelector" type="SubViewport" parent="." unique_id=796862963]
 unique_name_in_owner = true
 
-[node name="2DSceneTexture" type="TextureRect" parent="PrimaryScene" unique_id=959846249]
+[node name="PresentedBySceneTexture" type="TextureRect" parent="SceneSelector" unique_id=959846249]
 material = SubResource("ShaderMaterial_cjuvx")
 offset_right = 512.0
 offset_bottom = 512.0
 texture = SubResource("ViewportTexture_eo1l0")
 
-[node name="3DSceneTexture" type="TextureRect" parent="PrimaryScene" unique_id=1927195294]
+[node name="3DSceneTexture" type="TextureRect" parent="SceneSelector" unique_id=1927195294]
 visible = false
 material = SubResource("ShaderMaterial_bdbl8")
 offset_right = 512.0
 offset_bottom = 512.0
 texture = SubResource("ViewportTexture_cjuvx")
 
-[node name="BreakoutTexture" type="TextureRect" parent="PrimaryScene" unique_id=850536941]
+[node name="BreakoutTexture" type="TextureRect" parent="SceneSelector" unique_id=850536941]
 visible = false
 material = SubResource("ShaderMaterial_88cs5")
 offset_right = 512.0

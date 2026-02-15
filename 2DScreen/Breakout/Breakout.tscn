@@ -2,7 +2,88 @@
 
 [ext_resource type="Script" uid="uid://cqjcra0qqqfxc" path="res://2DScreen/Breakout/breakout_game.gd" id="1_game"]
 [ext_resource type="Script" uid="uid://de62pcjfi2xtd" path="res://2DScreen/Breakout/reveal_overlay.gd" id="2_overlay"]
+[ext_resource type="Script" uid="uid://jqna8lgqc5ip" path="res://2DScreen/Breakout/brick_data.gd" id="3_7nlhk"]
 [ext_resource type="Script" uid="uid://bm4a361crvycq" path="res://2DScreen/Breakout/breakout_scene.gd" id="3_root"]
+
+[sub_resource type="Resource" id="Resource_7nlhk"]
+script = ExtResource("3_7nlhk")
+word = "SYSTEM"
+reveal_word = "SYSTEM"
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_vie5l"]
+script = ExtResource("3_7nlhk")
+word = "ARCHITECT"
+reveal_word = "ARCHITECT"
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_5dsg2"]
+script = ExtResource("3_7nlhk")
+word = "AWS"
+reveal_word = "AWS"
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_op00w"]
+script = ExtResource("3_7nlhk")
+word = "SCALE"
+reveal_word = "SCALE"
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_dn6k6"]
+script = ExtResource("3_7nlhk")
+word = "PRAGMATIST"
+reveal_word = "PRAGMATIST"
+row = 1
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_0qjvt"]
+script = ExtResource("3_7nlhk")
+word = "GENERALIST"
+reveal_word = "GENERALIST"
+row = 1
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_jf1co"]
+script = ExtResource("3_7nlhk")
+word = "BUILDER"
+reveal_word = "BUILDER"
+row = 1
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_o5gea"]
+script = ExtResource("3_7nlhk")
+word = "MENTOR"
+reveal_word = "MENTOR"
+row = 1
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_nw8o6"]
+script = ExtResource("3_7nlhk")
+word = "LEADER"
+reveal_word = "LEADER"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_tsdqm"]
+script = ExtResource("3_7nlhk")
+word = "COMPLEX"
+reveal_word = "SIMPLE"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_qa5th"]
+script = ExtResource("3_7nlhk")
+word = "HARD"
+reveal_word = "EASY"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_ns3kr"]
+script = ExtResource("3_7nlhk")
+word = "START"
+reveal_word = "END"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [node name="BreakoutScene" type="SubViewport" unique_id=973856488 node_paths=PackedStringArray("playfield")]
 render_target_update_mode = 4
@@ -17,21 +98,14 @@ anchors_preset = 0
 offset_right = 512.0
 offset_bottom = 512.0
 script = ExtResource("1_game")
-playfield_size = null
 ball_speed = 300.0
 paddle_width = 64.0
-paddle_height = null
 paddle_y = 415.0
-ball_size = null
 respawn_delay = 1.0
-respawn_angle_deg = null
-respawn_angle_variance_deg = null
 brick_top_padding = 60.0
 brick_text_padding = Vector2(8, 2)
 brick_gap = 2.0
-win_text = null
-countdown_enabled = null
-countdown_seconds = null
+bricks_data = Array[ExtResource("3_7nlhk")]([SubResource("Resource_7nlhk"), SubResource("Resource_vie5l"), SubResource("Resource_5dsg2"), SubResource("Resource_op00w"), SubResource("Resource_dn6k6"), SubResource("Resource_0qjvt"), SubResource("Resource_jf1co"), SubResource("Resource_o5gea"), SubResource("Resource_nw8o6"), SubResource("Resource_tsdqm"), SubResource("Resource_qa5th"), SubResource("Resource_ns3kr")])
 ball = NodePath("Ball")
 paddle = NodePath("Paddle")
 bricks_root = NodePath("Bricks")

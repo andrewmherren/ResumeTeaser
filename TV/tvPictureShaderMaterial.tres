@@ -6,7 +6,7 @@
 viewport_path = NodePath("OverlayScreen")
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_nfk4m"]
-viewport_path = NodePath("PostProcessScene")
+viewport_path = NodePath("PrimaryScene")
 
 [resource]
 resource_local_to_scene = true
