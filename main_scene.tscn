@@ -216,7 +216,9 @@ screen_camera = NodePath("Camera3D")
 screen_display_mesh = NodePath("tv/picture")
 screen_raycast_curvature_adjust_x = -1.0
 screen_raycast_curvature_adjust_y = 0.35
+pre_power_on_delay = null
 power_up_duration = 0.75
+wait_for_js_ready = null
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=654011357]
 environment = SubResource("Environment_d5x1h")
@@ -236,6 +238,8 @@ size = Vector3(8.286987, 10.821808, 12.843506)
 [node name="OverlayScreen" parent="." unique_id=1022518901 instance=ExtResource("3_d5x1h")]
 
 [node name="PostProcessScene" parent="." unique_id=1988241288 instance=ExtResource("3_hq1ik")]
+intro_duration = null
+scene_fade_duration = null
 
 [node name="tv" type="Node3D" parent="." unique_id=1539472659]
 

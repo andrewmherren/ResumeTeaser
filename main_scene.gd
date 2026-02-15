@@ -1,6 +1,6 @@
 extends Node3D
 
-@export var primary_screen: SubViewport
+@export var primary_screen: ViewportInputHandler
 @export var screen_camera: Camera3D
 @export var screen_display_mesh: MeshInstance3D
 @export var screen_raycast_curvature_adjust_x: float = 0.0
@@ -11,7 +11,6 @@ extends Node3D
 
 var main_viewport: Viewport
 var main_viewport_size: Vector2
-var can_set_mouse_position: bool = false
 var last_scaled_mouse_pos: Vector2 # Store for click handling
 var js_mouse_override: Vector2 = Vector2(-1, -1) # Mouse position from JavaScript
 var js_mouse_override_set: bool = false # Track whether JS has provided a position
@@ -23,9 +22,6 @@ var tv_powered_up: bool = false # Track if TV has already powered up
 func _ready() -> void:
 	main_viewport = get_viewport()
 	main_viewport_size = main_viewport.get_visible_rect().size
-	
-	if primary_screen != null:
-		can_set_mouse_position = primary_screen.has_method("set_mouse_position")
 	
 	# Get the TV screen shader material
 	if screen_display_mesh != null:
@@ -46,11 +42,11 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	"""Handle mouse click events and pass to primary screen"""
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if can_set_mouse_position and primary_screen.has_method("handle_click"):
-			primary_screen.handle_click(last_scaled_mouse_pos)
+		if primary_screen != null:
+			primary_screen.handle_mouse_click(last_scaled_mouse_pos)
 
 func _process(_delta: float) -> void:
-	if not can_set_mouse_position:
+	if primary_screen == null:
 		return
 	
 	var raw_mouse_pos: Vector2
@@ -89,7 +85,7 @@ func _process(_delta: float) -> void:
 	last_scaled_mouse_pos = scaled_mouse_pos
 
 	# Pass the mapped position to primary_screen
-	primary_screen.set_mouse_position(scaled_mouse_pos)
+	primary_screen.handle_mouse_input(scaled_mouse_pos)
 
 func _raycast_to_screen(mouse_pos: Vector2) -> Variant:
 	"""Raycast from main camera through mouse position to TV screen collision.
@@ -258,7 +254,7 @@ func start_tv_power_up(delay_override: float = -1.0) -> void:
 	if not screen_shader_material:
 		push_warning("TV power-up: No screen shader material found")
 		# Fallback: start intro immediately if shader not available
-		if primary_screen and primary_screen.has_method("start_intro_sequence"):
+		if primary_screen:
 			primary_screen.start_intro_sequence()
 		return
 	
@@ -281,5 +277,5 @@ func start_tv_power_up(delay_override: float = -1.0) -> void:
 	await power_tween.finished
 	
 	# Once power-up is complete, tell primary_screen to start its intro sequence
-	if primary_screen and primary_screen.has_method("start_intro_sequence"):
+	if primary_screen:
 		primary_screen.start_intro_sequence()

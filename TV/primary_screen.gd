@@ -1,4 +1,4 @@
-extends SubViewport
+extends ViewportInputHandler
 
 enum ActiveScene {
 	SCENE_2D,
@@ -11,14 +11,13 @@ signal scene_changed(scene: ActiveScene)
 @export var screen_2d_texture_rect: TextureRect
 @export var screen_3d_texture_rect: TextureRect
 @export var screen_breakout_texture_rect: TextureRect
-@export var scene_3d_viewport: SubViewport
-@export var scene_breakout_viewport: SubViewport
+@export var scene_3d_viewport: ViewportInputHandler
+@export var scene_breakout_viewport: ViewportInputHandler
 @export var intro_duration: float = 3.0 ## Duration of intro before switching to 3D scene
 @export var scene_fade_duration: float = 0.25 ## Duration of fade in/out transitions
 
 var texture_rect_global_rect: Rect2
 var viewport_size: Vector2i
-var can_set_mouse_viewport_pos: bool = false
 var current_scene: ActiveScene = ActiveScene.SCENE_2D
 var last_viewport_pos: Vector2 # Store last position for click handling
 var is_transitioning: bool = false # Prevent overlapping transitions
@@ -32,7 +31,6 @@ func _ready() -> void:
 		texture_rect_global_rect = screen_3d_texture_rect.get_global_rect()
 	if scene_3d_viewport != null:
 		viewport_size = scene_3d_viewport.size
-		can_set_mouse_viewport_pos = scene_3d_viewport.has_method("set_mouse_viewport_pos")
 	
 	# Get shader materials for fade control
 	if screen_2d_texture_rect != null:
@@ -169,7 +167,8 @@ func switch_to_scene(scene: ActiveScene, fade_duration: float = -1.0) -> void:
 		var scene_name = "2D" if scene == ActiveScene.SCENE_2D else "3D" if scene == ActiveScene.SCENE_3D else "BREAKOUT"
 		print("Faded to scene: ", scene_name)
 
-func set_mouse_position(mouse_pos: Vector2) -> void:
+func handle_mouse_input(mouse_pos: Vector2) -> void:
+	"""Handle mouse position updates from parent and route to active scene"""
 	if texture_rect_global_rect.size.x <= 0.0 or texture_rect_global_rect.size.y <= 0.0:
 		return
 	if viewport_size.x <= 1.0 or viewport_size.y <= 1.0:
@@ -189,26 +188,27 @@ func set_mouse_position(mouse_pos: Vector2) -> void:
 		(local_pos.y / texture_rect_global_rect.size.y) * float(viewport_size.y)
 	)
 	
+	# Store for click handling
+	last_viewport_pos = viewport_pos
+	
 	# Route mouse position to the active scene
 	match current_scene:
 		ActiveScene.SCENE_3D:
-			if scene_3d_viewport != null and scene_3d_viewport.has_method("set_mouse_viewport_pos"):
-				scene_3d_viewport.set_mouse_viewport_pos(viewport_pos)
+			if scene_3d_viewport != null:
+				scene_3d_viewport.handle_mouse_input(viewport_pos)
 		ActiveScene.SCENE_BREAKOUT:
-			if scene_breakout_viewport != null and scene_breakout_viewport.has_method("set_mouse_viewport_pos"):
-				scene_breakout_viewport.set_mouse_viewport_pos(viewport_pos)
-	
-	# Store for click handling
-	last_viewport_pos = viewport_pos
+			if scene_breakout_viewport != null:
+				scene_breakout_viewport.handle_mouse_input(viewport_pos)
 
-func handle_click(_mouse_pos: Vector2) -> void:
-	"""Handle click events, routing to the active scene"""
-	# _mouse_pos is in viewport coordinates (0 to viewport_size)
-	# We use last_viewport_pos since we continuously update it via set_mouse_position
+func handle_mouse_click(mouse_pos: Vector2) -> void:
+	"""Handle click events and route to the active scene"""
+	# Use stored last_viewport_pos for consistency with mouse tracking
+	var click_pos = last_viewport_pos if last_viewport_pos != Vector2.ZERO else mouse_pos
+	
 	match current_scene:
 		ActiveScene.SCENE_3D:
-			if scene_3d_viewport != null and scene_3d_viewport.has_method("handle_click"):
-				scene_3d_viewport.handle_click(last_viewport_pos)
+			if scene_3d_viewport != null:
+				scene_3d_viewport.handle_mouse_click(click_pos)
 		ActiveScene.SCENE_BREAKOUT:
-			if scene_breakout_viewport != null and scene_breakout_viewport.has_method("handle_click"):
-				scene_breakout_viewport.handle_click(last_viewport_pos)
+			if scene_breakout_viewport != null:
+				scene_breakout_viewport.handle_mouse_click(click_pos)

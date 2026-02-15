@@ -1,4 +1,4 @@
-extends SubViewport
+extends ViewportInputHandler
 ## Coordinator script for Breakout.tscn root node
 ## Wires the primary_screen reference to the Playfield script on ready
 ## Forwards mouse/click input from primary_screen to playfield
@@ -17,27 +17,27 @@ func _ready() -> void:
 
 	_bind_primary_screen()
 
-func set_mouse_viewport_pos(viewport_pos: Vector2) -> void:
+func handle_mouse_input(viewport_pos: Vector2) -> void:
 	"""Forward mouse position updates from primary_screen to playfield"""
-	if playfield != null and playfield.has_method("set_mouse_viewport_pos"):
-		playfield.set_mouse_viewport_pos(viewport_pos)
+	if playfield != null:
+		playfield.handle_mouse_input(viewport_pos)
 
-func handle_click(viewport_pos: Vector2) -> void:
+func handle_mouse_click(viewport_pos: Vector2) -> void:
 	"""Forward click events from primary_screen to playfield"""
-	if playfield != null and playfield.has_method("handle_click"):
-		playfield.handle_click(viewport_pos)
+	if playfield != null:
+		playfield.handle_mouse_click(viewport_pos)
 
 func _on_scene_changed(scene: int) -> void:
 	var is_active = false
 	if primary_screen != null:
 		is_active = scene == primary_screen.ActiveScene.SCENE_BREAKOUT
-	if playfield != null and playfield.has_method("set_active"):
+	if playfield != null:
 		playfield.set_active(is_active)
 
 func _set_primary_screen(value: Node) -> void:
 	if primary_screen == value:
 		return
-	if primary_screen != null and primary_screen.has_signal("scene_changed"):
+	if primary_screen != null:
 		if primary_screen.scene_changed.is_connected(_on_scene_changed):
 			primary_screen.scene_changed.disconnect(_on_scene_changed)
 	primary_screen = value
@@ -46,9 +46,8 @@ func _set_primary_screen(value: Node) -> void:
 func _bind_primary_screen() -> void:
 	if primary_screen == null:
 		return
-	if primary_screen.has_signal("scene_changed"):
-		if not primary_screen.scene_changed.is_connected(_on_scene_changed):
-			primary_screen.scene_changed.connect(_on_scene_changed)
+	if not primary_screen.scene_changed.is_connected(_on_scene_changed):
+		primary_screen.scene_changed.connect(_on_scene_changed)
 	_sync_active_state()
 
 func _sync_active_state() -> void:

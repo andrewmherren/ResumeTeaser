@@ -1,4 +1,4 @@
-extends SubViewport
+extends ViewportInputHandler
 
 @export var primary_screen: Node # Reference to primary_screen for scene switching
 @export var scene_camera: Camera3D
@@ -62,7 +62,7 @@ func _find_zone_for_viewport_pos(viewport_pos: Vector2) -> Zone:
 			return zone
 	return null
 
-func set_mouse_viewport_pos(viewport_pos: Vector2) -> void:
+func handle_mouse_input(viewport_pos: Vector2) -> void:
 	"""Main entry point for mouse viewport position updates"""
 	if scene_camera == null or mouse_target_marker == null:
 		return
@@ -72,7 +72,7 @@ func set_mouse_viewport_pos(viewport_pos: Vector2) -> void:
 	_update_zone_and_arm_marker(viewport_pos)
 	_update_head_target_marker(viewport_pos)
 
-func handle_click(viewport_pos: Vector2) -> void:
+func handle_mouse_click(viewport_pos: Vector2) -> void:
 	"""Handle click events in zones"""
 	var clicked_zone = _find_zone_for_viewport_pos(viewport_pos)
 	if clicked_zone != null:
@@ -119,7 +119,7 @@ func _execute_zone_action(zone: Zone) -> void:
 
 func _update_display_board(board_content: Zone.BoardContent) -> void:
 	"""Update the DisplayBoard viewport to show different content"""
-	if display_board_viewport == null or not display_board_viewport.has_method("show_content"):
+	if display_board_viewport == null:
 		if _is_debug:
 			print("DisplayBoardViewport not found or doesn't have show_content method")
 		return
@@ -139,10 +139,6 @@ func _switch_to_scene(scene_target: Zone.SceneTarget) -> void:
 	"""Switch to a different scene (e.g., Breakout, or back to 3D)"""
 	if primary_screen == null:
 		push_warning("primary_screen not set in 3d_scene exports")
-		return
-	
-	if not primary_screen.has_method("switch_to_scene"):
-		push_warning("primary_screen doesn't have switch_to_scene method")
 		return
 	
 	# Map zone enum to primary_screen enum

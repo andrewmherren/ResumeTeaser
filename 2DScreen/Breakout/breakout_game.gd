@@ -230,14 +230,14 @@ func _on_replay_pressed() -> void:
 	_reset_game()
 
 func _on_back_pressed() -> void:
-	if primary_screen != null and primary_screen.has_method("switch_to_scene"):
+	if primary_screen != null:
 		primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_3D)
 
-func set_mouse_viewport_pos(viewport_pos: Vector2) -> void:
+func handle_mouse_input(viewport_pos: Vector2) -> void:
 	"""Receive mouse position updates from primary_screen"""
 	last_mouse_viewport_pos = viewport_pos
 
-func handle_click(viewport_pos: Vector2) -> void:
+func handle_mouse_click(viewport_pos: Vector2) -> void:
 	"""Handle click events (for Continue button interaction)"""
 	if continue_button.visible and Rect2(continue_button.position, continue_button.size).has_point(viewport_pos):
 		_on_replay_pressed()
