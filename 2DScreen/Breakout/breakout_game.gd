@@ -28,16 +28,19 @@ const BRICK_SCENE = preload("uid://cyoqd8pkejlds")
 @export var back_button: Button
 @export var win_label: Label
 
+enum GameState {
+	IDLE, ## Inactive - scene not visible or game not started
+	COUNTDOWN, ## Counting down before play starts
+	PLAYING, ## Active gameplay
+	RESPAWNING, ## Ball missed, waiting to respawn
+	WON ## Game won, showing end UI
+}
+
 var primary_screen: Node
-
-
 var ball_velocity: Vector2 = Vector2(0.2, -1.0).normalized()
 var bricks: Dictionary = {}
 var bricks_remaining: int = 0
-var is_running: bool = false
-var is_respawning: bool = false
-var is_active: bool = false
-var is_countdown: bool = false
+var current_state: GameState = GameState.IDLE
 var last_mouse_viewport_pos: Vector2 = Vector2(256, 256)
 var win_label_runtime: Label = null
 var brick_labels: Dictionary = {}
@@ -68,15 +71,106 @@ func _ready() -> void:
 	
 	_build_bricks()
 	_reset_ball()
-	is_running = false
+	# Start in IDLE state - will transition to COUNTDOWN when set_active() is called
+
+func _transition_state(new_state: GameState) -> void:
+	"""Transition to a new game state"""
+	if new_state == current_state:
+		return
+	
+	var old_state = current_state
+	current_state = new_state
+	
+	# State exit actions
+	match old_state:
+		GameState.COUNTDOWN:
+			if countdown_label != null:
+				countdown_label.visible = false
+		GameState.WON:
+			# Clean up win UI when leaving won state
+			if win_label != null:
+				win_label.visible = false
+			if win_label_runtime != null:
+				win_label_runtime.queue_free()
+				win_label_runtime = null
+			continue_button.visible = false
+			back_button.visible = false
+	
+	# State entry actions
+	match new_state:
+		GameState.IDLE:
+			ball.visible = true
+		GameState.COUNTDOWN:
+			if countdown_enabled:
+				_run_countdown()
+			else:
+				# Skip directly to playing if countdown disabled
+				_transition_state(GameState.PLAYING)
+		GameState.PLAYING:
+			ball.visible = true
+			_reset_ball()
+		GameState.RESPAWNING:
+			_run_respawn()
+		GameState.WON:
+			ball_velocity = Vector2.ZERO
+			_show_win_ui()
+
+func _run_countdown() -> void:
+	"""Execute countdown sequence then transition to PLAYING"""
+	ball.visible = false
+	var label = _get_countdown_label()
+	label.visible = true
+	for i in range(countdown_seconds, 0, -1):
+		label.text = str(i)
+		await get_tree().create_timer(1.0).timeout
+		if current_state != GameState.COUNTDOWN:
+			# User changed state during countdown
+			label.visible = false
+			return
+	label.visible = false
+	_transition_state(GameState.PLAYING)
+
+func _run_respawn() -> void:
+	"""Execute respawn delay then transition back to PLAYING"""
+	if respawn_delay > 0.0:
+		await get_tree().create_timer(respawn_delay).timeout
+	if current_state == GameState.RESPAWNING:
+		_transition_state(GameState.PLAYING)
+
+func _show_win_ui() -> void:
+	"""Display win screen with continue/back buttons"""
+	_position_end_buttons()
+	continue_button.visible = true
+	continue_button.disabled = false
+	back_button.visible = true
+	back_button.disabled = false
+	if win_label != null:
+		win_label.text = win_text
+		win_label.visible = true
+	elif win_label_runtime == null and continue_button.get_parent() != null:
+		var label := Label.new()
+		label.text = win_text
+		label.position = Vector2.ZERO
+		label.size = playfield_size
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		continue_button.get_parent().add_child(label)
+		win_label_runtime = label
 
 func _physics_process(delta: float) -> void:
-	if not is_active:
-		return
-	_update_paddle()
-	if not is_running:
-		return
-	_update_ball(delta)
+	match current_state:
+		GameState.IDLE:
+			_update_paddle()
+		GameState.COUNTDOWN:
+			_update_paddle()
+		GameState.PLAYING:
+			_update_paddle()
+			_update_ball(delta)
+		GameState.RESPAWNING:
+			_update_paddle()
+		GameState.WON:
+			_update_paddle()
 
 func _update_paddle() -> void:
 	var x = clamp(last_mouse_viewport_pos.x - (paddle_width * 0.5), 0.0, playfield_size.x - paddle_width)
@@ -136,25 +230,20 @@ func _update_ball(delta: float) -> void:
 	ball.position = ball_pos
 
 func _handle_miss() -> void:
-	if is_respawning:
+	if current_state == GameState.RESPAWNING:
 		return
-	is_respawning = true
-	is_running = false
-	if respawn_delay > 0.0:
-		await get_tree().create_timer(respawn_delay).timeout
-	_reset_ball()
-	is_running = is_active
-	is_respawning = false
+	_transition_state(GameState.RESPAWNING)
 
 func set_active(active: bool) -> void:
 	"""Enable or pause gameplay updates based on scene visibility."""
-	is_active = active
-	if not is_active:
-		is_running = false
-		if countdown_label != null:
-			countdown_label.visible = false
-		return
-	_start_countdown()
+	if active:
+		# Scene is now visible - start countdown if not already playing/won
+		if current_state == GameState.IDLE:
+			_transition_state(GameState.COUNTDOWN)
+	else:
+		# Scene is hidden - pause to IDLE state
+		if current_state != GameState.WON:
+			_transition_state(GameState.IDLE)
 
 func _paddle_bounce(ball_pos: Vector2) -> Vector2:
 	var ball_center_x = ball_pos.x + (ball.size.x * 0.5)
@@ -189,26 +278,7 @@ func _brick_broken(brick_id: String) -> void:
 		_on_game_won()
 
 func _on_game_won() -> void:
-	is_running = false
-	ball_velocity = Vector2.ZERO
-	_position_end_buttons()
-	continue_button.visible = true
-	continue_button.disabled = false
-	back_button.visible = true
-	back_button.disabled = false
-	if win_label != null:
-		win_label.text = win_text
-		win_label.visible = true
-	elif win_label_runtime == null and continue_button.get_parent() != null:
-		var label := Label.new()
-		label.text = win_text
-		label.position = Vector2.ZERO
-		label.size = playfield_size
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		continue_button.get_parent().add_child(label)
-		win_label_runtime = label
+	_transition_state(GameState.WON)
 	game_won.emit()
 
 func _position_end_buttons() -> void:
@@ -252,40 +322,9 @@ func _reset_ball() -> void:
 	ball.visible = true
 
 func _reset_game() -> void:
-	continue_button.visible = false
-	back_button.visible = false
-	if win_label != null:
-		win_label.visible = false
-	if win_label_runtime != null:
-		win_label_runtime.queue_free()
-		win_label_runtime = null
 	_build_bricks()
 	_reset_ball()
-	is_respawning = false
-	is_running = false
-	if is_active:
-		_start_countdown()
-
-func _start_countdown() -> void:
-	if not countdown_enabled or _is_end_ui_visible():
-		is_running = is_active and not _is_end_ui_visible()
-		return
-	if is_countdown:
-		return
-	is_countdown = true
-	is_running = false
-	if ball != null:
-		ball.visible = false
-	var label = _get_countdown_label()
-	label.visible = true
-	for i in range(countdown_seconds, 0, -1):
-		label.text = str(i)
-		await get_tree().create_timer(1.0).timeout
-	label.visible = false
-	is_countdown = false
-	if is_active and not _is_end_ui_visible():
-		_reset_ball()
-		is_running = true
+	_transition_state(GameState.COUNTDOWN)
 
 func _get_countdown_label() -> Label:
 	if countdown_label != null:
@@ -302,9 +341,6 @@ func _get_countdown_label() -> Label:
 	add_child(label)
 	countdown_label = label
 	return label
-
-func _is_end_ui_visible() -> bool:
-	return continue_button.visible or back_button.visible
 
 func _build_bricks() -> void:
 	for child in bricks_root.get_children():
