@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cyoqd8pkejlds"]
+
+[ext_resource type="Script" uid="uid://ocesspq6venr" path="res://2DScreen/Breakout/brick.gd" id="1_ecyrm"]
+
+[node name="Brick" type="ColorRect" unique_id=1290064638]
+script = ExtResource("1_ecyrm")

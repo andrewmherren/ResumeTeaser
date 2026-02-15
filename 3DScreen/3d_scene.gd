@@ -3,6 +3,7 @@ extends SubViewport
 @export var primary_screen: Node # Reference to primary_screen for scene switching
 @export var scene_camera: Camera3D
 @export var mouse_target_marker: Marker3D
+@export var display_board_viewport: SubViewport
 @export var point_at_marker: Marker3D # For arm IK - lerps between zone markers
 @export var default_pointer_target: Node3D # Target position when not in any zone
 @export var zones_config: Array[Zone] = []
@@ -26,14 +27,11 @@ var debug_zone_meshes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	if scene_camera == null:
-		scene_camera = get_node_or_null("Camera3D")
-		if scene_camera == null:
-			push_error("Camera3D not found in 3DScene SubViewport!")
-	
+		push_error("3DScene: scene_camera export not set")
 	if mouse_target_marker == null:
-		mouse_target_marker = get_node_or_null("AndrewLookAtTarget")
-		if mouse_target_marker == null:
-			push_error("Marker3D not found in 3DScene SubViewport!")
+		push_error("3DScene: mouse_target_marker export not set")
+	if display_board_viewport == null:
+		push_warning("3DScene: display_board_viewport export not set; board updates will be ignored")
 	
 	if mouse_target_marker != null:
 		target_plane_origin = mouse_target_marker.global_position
@@ -96,7 +94,6 @@ func _publish_zone_click(zone: Zone, viewport_pos: Vector2) -> void:
 	var payload = {
 		"zone_name": zone.zone_name,
 		"action": int(zone.click_action),
-		"action_data": zone.action_data,
 		"viewport_x": viewport_pos.x,
 		"viewport_y": viewport_pos.y
 	}
@@ -113,22 +110,32 @@ func _execute_zone_action(zone: Zone) -> void:
 			# No action
 			pass
 		Zone.ZoneAction.CHANGE_BOARD_CONTENT:
-			_update_display_board(zone.action_data)
+			_update_display_board(zone.board_content)
 		Zone.ZoneAction.SWITCH_SCENE:
-			_switch_to_scene(zone.action_data)
+			_switch_to_scene(zone.scene_target)
 		Zone.ZoneAction.WEB_HANDLER:
 			# WEB_HANDLER actions are only published to JavaScript, not executed in Godot
 			pass
 
-func _update_display_board(content_id: String) -> void:
+func _update_display_board(board_content: Zone.BoardContent) -> void:
 	"""Update the DisplayBoard viewport to show different content"""
-	var board_viewport = get_node_or_null("DisplayBoardViewport")
-	if board_viewport != null and board_viewport.has_method("show_content"):
-		board_viewport.show_content(content_id)
-	elif _is_debug:
-		print("DisplayBoardViewport not found or doesn't have show_content method")
+	if display_board_viewport == null or not display_board_viewport.has_method("show_content"):
+		if _is_debug:
+			print("DisplayBoardViewport not found or doesn't have show_content method")
+		return
+	
+	# Map enum to actual panel name
+	var panel_name: String
+	match board_content:
+		Zone.BoardContent.MAIN_BOARD:
+			panel_name = "MainBoardCanvas"
+		_:
+			push_warning("Unknown board content: " + str(board_content))
+			return
+	
+	display_board_viewport.show_content(panel_name)
 
-func _switch_to_scene(scene_name: String) -> void:
+func _switch_to_scene(scene_target: Zone.SceneTarget) -> void:
 	"""Switch to a different scene (e.g., Breakout, or back to 3D)"""
 	if primary_screen == null:
 		push_warning("primary_screen not set in 3d_scene exports")
@@ -138,14 +145,14 @@ func _switch_to_scene(scene_name: String) -> void:
 		push_warning("primary_screen doesn't have switch_to_scene method")
 		return
 	
-	# Map scene names to enum values
-	match scene_name:
-		"2D":
+	# Map zone enum to primary_screen enum
+	match scene_target:
+		Zone.SceneTarget.SCENE_2D:
 			primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_2D)
-		"BREAKOUT":
+		Zone.SceneTarget.SCENE_BREAKOUT:
 			primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_BREAKOUT)
 		_:
-			push_warning("Unknown scene name: " + scene_name)
+			push_warning("Unknown scene target: " + str(scene_target))
 
 func _update_zone_and_arm_marker(viewport_pos: Vector2) -> void:
 	"""Handle 2D zone detection for discrete arm pointing"""

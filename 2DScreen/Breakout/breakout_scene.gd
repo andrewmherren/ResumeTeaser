@@ -8,13 +8,10 @@ extends SubViewport
 @export var playfield: Node
 
 func _ready() -> void:
-	if playfield == null:
-		playfield = get_node_or_null("Breakout/Playfield")
-	
 	if playfield != null and primary_screen != null:
 		playfield.primary_screen = primary_screen
 	elif playfield == null:
-		push_error("Breakout: Playfield node not found at Breakout/Playfield")
+		push_error("Breakout: playfield export not set")
 	elif primary_screen == null:
 		push_warning("Breakout: primary_screen export not set")
 

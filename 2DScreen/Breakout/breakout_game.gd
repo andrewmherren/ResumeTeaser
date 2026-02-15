@@ -2,6 +2,8 @@ extends Control
 
 signal game_won
 
+const BRICK_SCENE = preload("uid://cyoqd8pkejlds")
+
 @export var playfield_size: Vector2 = Vector2(512, 512)
 @export var ball_speed: float = 260.0
 @export var paddle_width: float = 96.0
@@ -25,8 +27,6 @@ signal game_won
 @export var continue_button: Button
 @export var back_button: Button
 @export var win_label: Label
-
-const BrickScript = preload("uid://ocesspq6venr")
 
 var primary_screen: Node
 
@@ -64,8 +64,7 @@ func _ready() -> void:
 	if win_label != null:
 		win_label.visible = false
 	
-	if primary_screen == null:
-		push_error("Breakout: primary_screen not set by parent. Playfield will not be functional.")
+	# Note: primary_screen is set by parent after _ready(), so don't check here
 	
 	_build_bricks()
 	_reset_ball()
@@ -358,8 +357,8 @@ func _build_bricks() -> void:
 
 		var row_height = row_text_height + max(0.0, brick_text_padding.y * 2.0)
 		var total_brick_width = 0.0
-		for size in brick_sizes:
-			total_brick_width += size.x
+		for brick_size in brick_sizes:
+			total_brick_width += brick_size.x
 		if brick_sizes.size() > 1:
 			total_brick_width += brick_gap * float(brick_sizes.size() - 1)
 
@@ -379,7 +378,7 @@ func _build_bricks() -> void:
 			var brick_y = current_y + ((row_height - brick_height) * 0.5)
 			var rect = Rect2(Vector2(brick_x, brick_y), Vector2(brick_width, brick_height))
 			var shade = float(entry.get("shade", 0.7))
-			var brick = BrickScript.new()
+			var brick = BRICK_SCENE.instantiate()
 			brick.setup(brick_id, word, rect, shade)
 			brick.brick_broken.connect(_on_brick_signal)
 			bricks_root.add_child(brick)
@@ -403,18 +402,18 @@ func _build_bricks() -> void:
 	if reveal_overlay.has_method("setup"):
 		reveal_overlay.setup(reveal_data)
 
-func _on_brick_signal(brick_id: String) -> void:
+func _on_brick_signal(_brick_id: String) -> void:
 	# Signal kept for external hooks; internal flow handled directly.
 	pass
 
-func _create_word_label(word: String, rect: Rect2, z_index: int, color: Color) -> Label:
+func _create_word_label(word: String, rect: Rect2, layer_index: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = word
 	label.position = rect.position
 	label.size = rect.size
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.z_index = z_index
+	label.z_index = layer_index
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.modulate = color
 	word_layer.add_child(label)

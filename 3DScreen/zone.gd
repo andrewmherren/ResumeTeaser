@@ -8,14 +8,24 @@ enum ZoneAction {
 	WEB_HANDLER ## Publishes zone click to JavaScript handler only
 }
 
+enum SceneTarget {
+	SCENE_2D,
+	SCENE_BREAKOUT
+}
+
+enum BoardContent {
+	MAIN_BOARD
+}
+
 @export var zone_name: String = "Zone"
 @export var x: int = 0
 @export var y: int = 0
 @export var width: int = 100
 @export var height: int = 512
-@export var target_marker_path: NodePath = NodePath()
+@export var target_marker_path: NodePath = NodePath() ## Use scene-unique names (%) for hierarchy independence
 @export var click_action: ZoneAction = ZoneAction.NONE
-@export var action_data: String = "" ## Generic data for the action (content_id, scene_name, etc)
+@export var board_content: BoardContent = BoardContent.MAIN_BOARD
+@export var scene_target: SceneTarget = SceneTarget.SCENE_2D
 
 var rect: Rect2i
 
@@ -32,6 +42,13 @@ func update_rect():
 	rect = Rect2i(x, y, width, height)
 
 func get_target_marker(scene_root: Node) -> Marker3D:
+	"""Get the IK target marker for this zone.
+	Returns null if path is empty or node not found.
+	Use scene-unique names (%) in target_marker_path for hierarchy-independent references."""
 	if target_marker_path.is_empty():
 		return null
-	return scene_root.get_node_or_null(target_marker_path) as Marker3D
+	
+	var marker = scene_root.get_node_or_null(target_marker_path) as Marker3D
+	if marker == null:
+		push_warning("Zone '%s': Target marker not found at path '%s'" % [zone_name, target_marker_path])
+	return marker
