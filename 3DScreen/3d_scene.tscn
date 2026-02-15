@@ -69,8 +69,8 @@ y = 395
 width = 80
 height = 20
 target_marker_path = NodePath("Marker6")
-click_action = 3
-action_data = "66"
+click_action = 2
+action_data = "BREAKOUT"
 metadata/_custom_type_script = "uid://mb2ktiul073c"
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ucuws"]

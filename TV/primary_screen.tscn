@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://wn5fje83oi4h" path="res://3DScreen/3d_scene.tscn" id="2_cjuvx"]
 [ext_resource type="PackedScene" uid="uid://chxx6kbxq16s7" path="res://2DScreen/Presents/2d_scene.tscn" id="2_eo1l0"]
+[ext_resource type="PackedScene" uid="uid://ctx58h70fys8e" path="res://2DScreen/Breakout/Breakout.tscn" id="3_breakout"]
 [ext_resource type="Script" uid="uid://drdodhigc46ov" path="res://TV/primary_screen.gd" id="3_primsc"]
 [ext_resource type="Shader" uid="uid://bh80j4ce5nko2" path="res://TV/post_process_shader.gdshader" id="6_pv53j"]
 
@@ -36,12 +37,26 @@ shader_parameter/drift_speed = 1.0
 [sub_resource type="ViewportTexture" id="ViewportTexture_cjuvx"]
 viewport_path = NodePath("3DScene")
 
-[node name="PostProcessScene" type="SubViewport" unique_id=1988241288 node_paths=PackedStringArray("screen_2d_texture_rect", "screen_3d_texture_rect", "scene_3d_viewport")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_88cs5"]
+shader = ExtResource("6_pv53j")
+shader_parameter/blur_strength = 1.0
+shader_parameter/bw_amount = 1.0
+shader_parameter/fade = 0.0
+shader_parameter/v_drift_strength = 0.0
+shader_parameter/h_drift_strength = 0.0
+shader_parameter/drift_speed = 0.0
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_pv53j"]
+viewport_path = NodePath("BreakoutScene")
+
+[node name="PostProcessScene" type="SubViewport" unique_id=1988241288 node_paths=PackedStringArray("screen_2d_texture_rect", "screen_3d_texture_rect", "screen_breakout_texture_rect", "scene_3d_viewport", "scene_breakout_viewport")]
 render_target_update_mode = 4
 script = ExtResource("3_primsc")
 screen_2d_texture_rect = NodePath("PrimaryScene/2DSceneTexture")
 screen_3d_texture_rect = NodePath("PrimaryScene/3DSceneTexture")
+screen_breakout_texture_rect = NodePath("PrimaryScene/BreakoutTexture")
 scene_3d_viewport = NodePath("3DScene")
+scene_breakout_viewport = NodePath("BreakoutScene")
 
 [node name="Control" type="Control" parent="." unique_id=1552969661]
 layout_mode = 3
@@ -63,6 +78,9 @@ own_world_3d = true
 transparent_bg = true
 primary_screen = NodePath("..")
 
+[node name="BreakoutScene" parent="." unique_id=1044216828 node_paths=PackedStringArray("primary_screen") instance=ExtResource("3_breakout")]
+primary_screen = NodePath("..")
+
 [node name="PrimaryScene" type="SubViewport" parent="." unique_id=796862963]
 
 [node name="2DSceneTexture" type="TextureRect" parent="PrimaryScene" unique_id=959846249]
@@ -77,3 +95,9 @@ material = SubResource("ShaderMaterial_bdbl8")
 offset_right = 512.0
 offset_bottom = 512.0
 texture = SubResource("ViewportTexture_cjuvx")
+
+[node name="BreakoutTexture" type="TextureRect" parent="PrimaryScene" unique_id=850536941]
+material = SubResource("ShaderMaterial_88cs5")
+offset_right = 40.0
+offset_bottom = 40.0
+texture = SubResource("ViewportTexture_pv53j")

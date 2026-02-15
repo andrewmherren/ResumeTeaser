@@ -2,14 +2,17 @@ extends SubViewport
 
 enum ActiveScene {
 	SCENE_2D,
-	SCENE_3D
+	SCENE_3D,
+	SCENE_BREAKOUT
 }
 
 signal scene_changed(scene: ActiveScene)
 
 @export var screen_2d_texture_rect: TextureRect
 @export var screen_3d_texture_rect: TextureRect
+@export var screen_breakout_texture_rect: TextureRect
 @export var scene_3d_viewport: SubViewport
+@export var scene_breakout_viewport: SubViewport
 @export var intro_duration: float = 3.0 ## Duration of intro before switching to 3D scene
 @export var scene_fade_duration: float = 0.25 ## Duration of fade in/out transitions
 
@@ -21,6 +24,7 @@ var last_viewport_pos: Vector2 # Store last position for click handling
 var is_transitioning: bool = false # Prevent overlapping transitions
 var shader_material_2d: ShaderMaterial
 var shader_material_3d: ShaderMaterial
+var shader_material_breakout: ShaderMaterial
 var _is_debug: bool = OS.has_feature("debug")
 
 func _ready() -> void:
@@ -35,12 +39,20 @@ func _ready() -> void:
 		shader_material_2d = screen_2d_texture_rect.material as ShaderMaterial
 	if screen_3d_texture_rect != null:
 		shader_material_3d = screen_3d_texture_rect.material as ShaderMaterial
+	if screen_breakout_texture_rect != null:
+		shader_material_breakout = screen_breakout_texture_rect.material as ShaderMaterial
 	
-	# Ensure both scenes start fully visible
+	# Ensure all scenes start fully visible
 	if shader_material_2d:
 		shader_material_2d.set_shader_parameter("fade", 0.0)
 	if shader_material_3d:
 		shader_material_3d.set_shader_parameter("fade", 0.0)
+	if shader_material_breakout:
+		shader_material_breakout.set_shader_parameter("fade", 0.0)
+	
+	# Wire Breakout's primary_screen export (Breakout root script wires to playfield)
+	if scene_breakout_viewport != null:
+		scene_breakout_viewport.primary_screen = self
 	
 	# Start with 2D scene (use 0.0 to force instant setup even though current_scene defaults to SCENE_2D)
 	switch_to_scene(ActiveScene.SCENE_2D, 0.0)
@@ -76,11 +88,14 @@ func switch_to_scene(scene: ActiveScene, fade_duration: float = -1.0) -> void:
 			screen_2d_texture_rect.visible = (scene == ActiveScene.SCENE_2D)
 		if screen_3d_texture_rect != null:
 			screen_3d_texture_rect.visible = (scene == ActiveScene.SCENE_3D)
+		if screen_breakout_texture_rect != null:
+			screen_breakout_texture_rect.visible = (scene == ActiveScene.SCENE_BREAKOUT)
 		
 		current_scene = scene
 		scene_changed.emit(scene)
 		if _is_debug:
-			print("Switched to scene: ", "2D" if scene == ActiveScene.SCENE_2D else "3D")
+			var scene_name = "2D" if scene == ActiveScene.SCENE_2D else "3D" if scene == ActiveScene.SCENE_3D else "BREAKOUT"
+			print("Switched to scene: ", scene_name)
 		return
 	
 	# Fade transition
@@ -96,12 +111,16 @@ func switch_to_scene(scene: ActiveScene, fade_duration: float = -1.0) -> void:
 	
 	if current_scene == ActiveScene.SCENE_2D:
 		current_material = shader_material_2d
-		target_material = shader_material_3d
-		target_texture_rect = screen_3d_texture_rect
-	else:
+		target_material = shader_material_3d if scene == ActiveScene.SCENE_3D else shader_material_breakout
+		target_texture_rect = screen_3d_texture_rect if scene == ActiveScene.SCENE_3D else screen_breakout_texture_rect
+	elif current_scene == ActiveScene.SCENE_3D:
 		current_material = shader_material_3d
-		target_material = shader_material_2d
-		target_texture_rect = screen_2d_texture_rect
+		target_material = shader_material_2d if scene == ActiveScene.SCENE_2D else shader_material_breakout
+		target_texture_rect = screen_2d_texture_rect if scene == ActiveScene.SCENE_2D else screen_breakout_texture_rect
+	else: # current_scene == SCENE_BREAKOUT
+		current_material = shader_material_breakout
+		target_material = shader_material_2d if scene == ActiveScene.SCENE_2D else shader_material_3d
+		target_texture_rect = screen_2d_texture_rect if scene == ActiveScene.SCENE_2D else screen_3d_texture_rect
 	
 	if current_material == null or target_material == null:
 		push_warning("Shader materials not found, falling back to instant switch")
@@ -127,6 +146,8 @@ func switch_to_scene(scene: ActiveScene, fade_duration: float = -1.0) -> void:
 		screen_2d_texture_rect.visible = false
 	elif current_scene == ActiveScene.SCENE_3D and screen_3d_texture_rect != null:
 		screen_3d_texture_rect.visible = false
+	elif current_scene == ActiveScene.SCENE_BREAKOUT and screen_breakout_texture_rect != null:
+		screen_breakout_texture_rect.visible = false
 	
 	# Update current scene
 	current_scene = scene
@@ -145,13 +166,10 @@ func switch_to_scene(scene: ActiveScene, fade_duration: float = -1.0) -> void:
 	
 	is_transitioning = false
 	if _is_debug:
-		print("Faded to scene: ", "2D" if scene == ActiveScene.SCENE_2D else "3D")
+		var scene_name = "2D" if scene == ActiveScene.SCENE_2D else "3D" if scene == ActiveScene.SCENE_3D else "BREAKOUT"
+		print("Faded to scene: ", scene_name)
 
 func set_mouse_position(mouse_pos: Vector2) -> void:
-	# we only care about the mouse position if we are using the screen_3d
-	if not can_set_mouse_viewport_pos:
-		return
-	
 	if texture_rect_global_rect.size.x <= 0.0 or texture_rect_global_rect.size.y <= 0.0:
 		return
 	if viewport_size.x <= 1.0 or viewport_size.y <= 1.0:
@@ -165,32 +183,32 @@ func set_mouse_position(mouse_pos: Vector2) -> void:
 	local_pos.x = clamp(local_pos.x, 0.0, max_rect.x)
 	local_pos.y = clamp(local_pos.y, 0.0, max_rect.y)
 	
-	# Map to the 3D SubViewport pixel coordinates
-	# local_pos is now in TextureRect space (0 to rect.size)
-	# We need to convert to viewport space (0 to viewport_size)
+	# Map to viewport pixel coordinates (0 to viewport_size)
 	var viewport_pos = Vector2(
 		(local_pos.x / texture_rect_global_rect.size.x) * float(viewport_size.x),
 		(local_pos.y / texture_rect_global_rect.size.y) * float(viewport_size.y)
 	)
 	
-	# Pass the mapped position down to the 3D scene controller
-	scene_3d_viewport.set_mouse_viewport_pos(viewport_pos)
+	# Route mouse position to the active scene
+	match current_scene:
+		ActiveScene.SCENE_3D:
+			if scene_3d_viewport != null and scene_3d_viewport.has_method("set_mouse_viewport_pos"):
+				scene_3d_viewport.set_mouse_viewport_pos(viewport_pos)
+		ActiveScene.SCENE_BREAKOUT:
+			if scene_breakout_viewport != null and scene_breakout_viewport.has_method("set_mouse_viewport_pos"):
+				scene_breakout_viewport.set_mouse_viewport_pos(viewport_pos)
 	
 	# Store for click handling
 	last_viewport_pos = viewport_pos
 
 func handle_click(_mouse_pos: Vector2) -> void:
 	"""Handle click events, routing to the active scene"""
-	# _mouse_pos is in viewport coordinates (0 to viewport_size) and must be scaled
-	# because of hover checking on zones we are continuously updating the last position,
-	# so we can just use that for clicks instead of recalculating but if we needed to calculate
-	# again we would uncomment the following lines:
-	# set_mouse_position(_mouse_pos)
+	# _mouse_pos is in viewport coordinates (0 to viewport_size)
+	# We use last_viewport_pos since we continuously update it via set_mouse_position
 	match current_scene:
-		ActiveScene.SCENE_2D:
-			# Route to 2D scene if needed in the future
-			pass
 		ActiveScene.SCENE_3D:
 			if scene_3d_viewport != null and scene_3d_viewport.has_method("handle_click"):
-				# Use the last calculated viewport position
 				scene_3d_viewport.handle_click(last_viewport_pos)
+		ActiveScene.SCENE_BREAKOUT:
+			if scene_breakout_viewport != null and scene_breakout_viewport.has_method("handle_click"):
+				scene_breakout_viewport.handle_click(last_viewport_pos)

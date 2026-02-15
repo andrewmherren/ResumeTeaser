@@ -129,7 +129,7 @@ func _update_display_board(content_id: String) -> void:
 		print("DisplayBoardViewport not found or doesn't have show_content method")
 
 func _switch_to_scene(scene_name: String) -> void:
-	"""Switch to a different scene (e.g., back to 2D scene)"""
+	"""Switch to a different scene (e.g., Breakout, or back to 3D)"""
 	if primary_screen == null:
 		push_warning("primary_screen not set in 3d_scene exports")
 		return
@@ -138,11 +138,14 @@ func _switch_to_scene(scene_name: String) -> void:
 		push_warning("primary_screen doesn't have switch_to_scene method")
 		return
 	
-	# For now, assume "2D" switches to 2D scene
-	if scene_name == "2D":
-		primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_2D)
-	else:
-		push_warning("Unknown scene name: " + scene_name)
+	# Map scene names to enum values
+	match scene_name:
+		"2D":
+			primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_2D)
+		"BREAKOUT":
+			primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_BREAKOUT)
+		_:
+			push_warning("Unknown scene name: " + scene_name)
 
 func _update_zone_and_arm_marker(viewport_pos: Vector2) -> void:
 	"""Handle 2D zone detection for discrete arm pointing"""

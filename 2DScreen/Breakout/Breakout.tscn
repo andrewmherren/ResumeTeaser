@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://ctx58h70fys8e"]
+
+[ext_resource type="Script" uid="uid://cqjcra0qqqfxc" path="res://2DScreen/Breakout/breakout_game.gd" id="1_game"]
+[ext_resource type="Script" uid="uid://de62pcjfi2xtd" path="res://2DScreen/Breakout/reveal_overlay.gd" id="2_overlay"]
+[ext_resource type="Script" uid="uid://bm4a361crvycq" path="res://2DScreen/Breakout/breakout_scene.gd" id="3_root"]
+
+[node name="BreakoutScene" type="SubViewport" unique_id=973856488 node_paths=PackedStringArray("playfield")]
+render_target_update_mode = 4
+script = ExtResource("3_root")
+playfield = NodePath("Breakout/Playfield")
+
+[node name="Breakout" type="CanvasLayer" parent="." unique_id=1657784733]
+
+[node name="Playfield" type="Control" parent="Breakout" unique_id=1327263880 node_paths=PackedStringArray("ball", "paddle", "bricks_root", "word_layer", "reveal_overlay", "continue_button", "back_button")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+script = ExtResource("1_game")
+ball_speed = 300.0
+paddle_width = 64.0
+paddle_y = 415.0
+respawn_delay = 1.0
+brick_top_padding = 60.0
+brick_text_padding = Vector2(8, 2)
+brick_gap = 2.0
+ball = NodePath("Ball")
+paddle = NodePath("Paddle")
+bricks_root = NodePath("Bricks")
+word_layer = NodePath("WordLayer")
+reveal_overlay = NodePath("RevealOverlay")
+continue_button = NodePath("UI/ContinueButton")
+back_button = NodePath("UI/BackButton")
+
+[node name="Background" type="ColorRect" parent="Breakout/Playfield" unique_id=935590455]
+layout_mode = 0
+offset_right = 512.0
+offset_bottom = 512.0
+color = Color(0.06, 0.06, 0.08, 1)
+
+[node name="WordLayer" type="Control" parent="Breakout/Playfield" unique_id=1234567891]
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+mouse_filter = 2
+
+[node name="RevealOverlay" type="Control" parent="Breakout/Playfield" unique_id=1234567892]
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+mouse_filter = 2
+script = ExtResource("2_overlay")
+overlay_y_offset = 50.0
+
+[node name="Bricks" type="Control" parent="Breakout/Playfield" unique_id=1234567893]
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+mouse_filter = 2
+
+[node name="Ball" type="ColorRect" parent="Breakout/Playfield" unique_id=1234567894]
+layout_mode = 0
+offset_right = 10.0
+offset_bottom = 10.0
+color = Color(0.95, 0.95, 0.95, 1)
+
+[node name="Paddle" type="ColorRect" parent="Breakout/Playfield" unique_id=1234567895]
+layout_mode = 0
+offset_right = 90.0
+offset_bottom = 12.0
+color = Color(0.75, 0.9, 1, 1)
+
+[node name="UI" type="Control" parent="Breakout/Playfield" unique_id=460904235]
+anchors_preset = 0
+offset_right = 512.0
+offset_bottom = 512.0
+mouse_filter = 2
+
+[node name="ContinueButton" type="Button" parent="Breakout/Playfield/UI" unique_id=1234567896]
+visible = false
+layout_mode = 0
+offset_left = 196.0
+offset_top = 452.0
+offset_right = 316.0
+offset_bottom = 486.0
+text = "Continue"
+
+[node name="BackButton" type="Button" parent="Breakout/Playfield/UI" unique_id=1234567897]
+visible = false
+layout_mode = 0
+offset_left = 196.0
+offset_top = 452.0
+offset_right = 316.0
+offset_bottom = 486.0
+text = "Back"
