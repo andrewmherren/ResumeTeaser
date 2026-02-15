@@ -77,18 +77,22 @@ func handle_mouse_click(viewport_pos: Vector2) -> void:
 	var clicked_zone = _find_zone_for_viewport_pos(viewport_pos)
 	if clicked_zone != null:
 		if _is_debug:
-			print("Clicked zone: ", clicked_zone.zone_name, " action: ", clicked_zone.click_action)
-		_execute_zone_action(clicked_zone)
-		# Only publish to JS if this zone is configured as a web handler
-		if clicked_zone.click_action == Zone.ZoneAction.WEB_HANDLER:
+			var action_name = clicked_zone.action.get_script().resource_path.get_file() if clicked_zone.action else "None"
+			print("Clicked zone: ", clicked_zone.zone_name, " action: ", action_name)
+		
+		# Check if this is a web handler action and publish to JS
+		if clicked_zone.action is WebHandlerAction:
 			_publish_zone_click(clicked_zone, viewport_pos)
+		
+		# Execute the action
+		_execute_zone_action(clicked_zone)
 
 func _publish_zone_click(zone: Zone, viewport_pos: Vector2) -> void:
 	if not publish_zone_clicks_to_js:
 		return
 	if not OS.has_feature("web"):
 		return
-	if zone.click_action != Zone.ZoneAction.WEB_HANDLER:
+	if not (zone.action is WebHandlerAction):
 		return
 	
 	var payload = {
@@ -105,50 +109,18 @@ func _publish_zone_click(zone: Zone, viewport_pos: Vector2) -> void:
 
 func _execute_zone_action(zone: Zone) -> void:
 	"""Execute the action associated with a zone"""
-	match zone.click_action:
-		Zone.ZoneAction.NONE:
-			# No action
-			pass
-		Zone.ZoneAction.CHANGE_BOARD_CONTENT:
-			_update_display_board(zone.board_content)
-		Zone.ZoneAction.SWITCH_SCENE:
-			_switch_to_scene(zone.scene_target)
-		Zone.ZoneAction.WEB_HANDLER:
-			# WEB_HANDLER actions are only published to JavaScript, not executed in Godot
-			pass
-
-func _update_display_board(board_content: Zone.BoardContent) -> void:
-	"""Update the DisplayBoard viewport to show different content"""
-	if display_board_viewport == null:
-		if _is_debug:
-			print("DisplayBoardViewport not found or doesn't have show_content method")
+	if zone.action == null:
 		return
 	
-	# Map enum to actual panel name
-	var panel_name: String
-	match board_content:
-		Zone.BoardContent.MAIN_BOARD:
-			panel_name = "MainBoardCanvas"
-		_:
-			push_warning("Unknown board content: " + str(board_content))
-			return
+	# Prepare execution context with references to needed nodes
+	var context = {
+		"primary_screen": primary_screen,
+		"display_board_viewport": display_board_viewport,
+		"scene_3d": self
+	}
 	
-	display_board_viewport.show_content(panel_name)
-
-func _switch_to_scene(scene_target: Zone.SceneTarget) -> void:
-	"""Switch to a different scene (e.g., Breakout, or back to 3D)"""
-	if primary_screen == null:
-		push_warning("primary_screen not set in 3d_scene exports")
-		return
-	
-	# Map zone enum to primary_screen enum
-	match scene_target:
-		Zone.SceneTarget.SCENE_2D:
-			primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_2D)
-		Zone.SceneTarget.SCENE_BREAKOUT:
-			primary_screen.switch_to_scene(primary_screen.ActiveScene.SCENE_BREAKOUT)
-		_:
-			push_warning("Unknown scene target: " + str(scene_target))
+	# Execute the action
+	zone.action.execute(context)
 
 func _update_zone_and_arm_marker(viewport_pos: Vector2) -> void:
 	"""Handle 2D zone detection for discrete arm pointing"""

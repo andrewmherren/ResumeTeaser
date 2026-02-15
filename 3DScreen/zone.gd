@@ -1,31 +1,13 @@
 extends Resource
 class_name Zone
 
-enum ZoneAction {
-	NONE,
-	CHANGE_BOARD_CONTENT, ## Updates DisplayBoardViewport content
-	SWITCH_SCENE, ## Changes which scene is visible in primary screen
-	WEB_HANDLER ## Publishes zone click to JavaScript handler only
-}
-
-enum SceneTarget {
-	SCENE_2D,
-	SCENE_BREAKOUT
-}
-
-enum BoardContent {
-	MAIN_BOARD
-}
-
 @export var zone_name: String = "Zone"
 @export var x: int = 0
 @export var y: int = 0
 @export var width: int = 100
 @export var height: int = 512
 @export var target_marker_path: NodePath = NodePath() ## Use scene-unique names (%) for hierarchy independence
-@export var click_action: ZoneAction = ZoneAction.NONE
-@export var board_content: BoardContent = BoardContent.MAIN_BOARD
-@export var scene_target: SceneTarget = SceneTarget.SCENE_2D
+@export var action: ZoneAction = null ## Action to execute when zone is clicked (SceneSwitchAction, BoardContentAction, etc.)
 
 var rect: Rect2i
 
