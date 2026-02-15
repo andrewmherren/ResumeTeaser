@@ -12,8 +12,7 @@ enum SceneType {
 
 func execute(context: Dictionary) -> void:
 	var primary_screen = context.get("primary_screen")
-	if primary_screen == null:
-		push_error("SceneSwitchAction: primary_screen not provided in context")
+	if not ValidationHelper.assert_required(primary_screen, "primary_screen not provided in context", "SceneSwitchAction"):
 		return
 	
 	# Map our enum to primary_screen's ActiveScene enum
@@ -26,7 +25,7 @@ func execute(context: Dictionary) -> void:
 		SceneType.SCENE_BREAKOUT:
 			scene_id = primary_screen.ActiveScene.SCENE_BREAKOUT
 		_:
-			push_error("SceneSwitchAction: Unknown scene type: %d" % target_scene)
+			ValidationHelper.error_missing("scene type: %d" % target_scene, "SceneSwitchAction")
 			return
 	
 	primary_screen.switch_to_scene(scene_id)

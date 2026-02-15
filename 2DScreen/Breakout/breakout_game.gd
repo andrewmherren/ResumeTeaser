@@ -23,7 +23,7 @@ const BRICK_SCENE = preload("uid://cyoqd8pkejlds")
 @export var paddle: ColorRect
 @export var bricks_root: Control
 @export var word_layer: Control
-@export var reveal_overlay: Control
+@export var reveal_overlay: RevealOverlay
 @export var continue_button: Button
 @export var back_button: Button
 @export var win_label: Label
@@ -49,8 +49,19 @@ var rules: BreakoutRules
 var bricks: Dictionary = {} # Reference for UI layer
 
 func _ready() -> void:
-	if ball == null or paddle == null or bricks_root == null or word_layer == null or reveal_overlay == null or continue_button == null or back_button == null:
-		push_error("Breakout: Missing required exports. Please wire Ball, Paddle, Bricks, WordLayer, RevealOverlay, ContinueButton, and BackButton in the editor.")
+	if not ValidationHelper.assert_required(ball, "Ball export not set", "Breakout"):
+		return
+	if not ValidationHelper.assert_required(paddle, "Paddle export not set", "Breakout"):
+		return
+	if not ValidationHelper.assert_required(bricks_root, "BricksRoot export not set", "Breakout"):
+		return
+	if not ValidationHelper.assert_required(word_layer, "WordLayer export not set", "Breakout"):
+		return
+	if not ValidationHelper.assert_required(reveal_overlay, "RevealOverlay export not set", "Breakout"):
+		return
+	if not ValidationHelper.assert_required(continue_button, "ContinueButton export not set", "Breakout"):
+		return
+	if not ValidationHelper.assert_required(back_button, "BackButton export not set", "Breakout"):
 		return
 
 	randomize()
@@ -213,7 +224,7 @@ func _handle_brick_hit(brick_id: String) -> void:
 	var brick = bricks[brick_id]
 	brick.break_brick()
 	
-	if reveal_overlay.has_method("reveal_brick"):
+	if reveal_overlay != null:
 		reveal_overlay.reveal_brick(brick_id)
 	
 	if brick_labels.has(brick_id):
@@ -393,7 +404,7 @@ func _build_bricks() -> void:
 	physics.bricks = physics_bricks
 	rules.register_bricks(physics_bricks)
 	
-	if reveal_overlay.has_method("setup"):
+	if reveal_overlay != null:
 		reveal_overlay.setup(reveal_data)
 
 func _on_brick_signal(_brick_id: String) -> void:

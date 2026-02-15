@@ -26,7 +26,7 @@ func _ready() -> void:
 		var first_id = content_panels.keys()[0]
 		show_content(first_id)
 	else:
-		push_warning("DisplayBoard: No CanvasLayer children found for content management")
+		ValidationHelper.warn_missing("CanvasLayer children for content management", "DisplayBoard")
 
 
 ## Switches to the specified content panel by ID (CanvasLayer name).
@@ -34,7 +34,7 @@ func _ready() -> void:
 ## @param content_id: The name of the CanvasLayer to display
 func show_content(content_id: String) -> void:
 	if not content_panels.has(content_id):
-		push_warning("DisplayBoard: Unknown content ID '%s'" % content_id)
+		ValidationHelper.warn_missing("content ID '%s'" % content_id, "DisplayBoard")
 		return
 	
 	# Hide all panels

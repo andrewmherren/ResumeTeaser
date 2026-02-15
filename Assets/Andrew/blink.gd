@@ -21,8 +21,7 @@ func _ready():
 	original_eye_material_left = get_active_material(eye_material_left_slot).duplicate()
 	original_eye_material_right = get_active_material(eye_material_right_slot).duplicate()
 	
-	if not blink_material:
-		push_error("Blink material not assigned! Please assign a material in the inspector.")
+	if not ValidationHelper.assert_required(blink_material, "blink_material not assigned", "Blink"):
 		return
 	
 	# Initialize the blink timer

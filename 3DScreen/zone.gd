@@ -31,6 +31,6 @@ func get_target_marker(scene_root: Node) -> Marker3D:
 		return null
 	
 	var marker = scene_root.get_node_or_null(target_marker_path) as Marker3D
-	if marker == null:
-		push_warning("Zone '%s': Target marker not found at path '%s'" % [zone_name, target_marker_path])
+	if not ValidationHelper.assert_optional(marker, "Target marker not found at path '%s'" % target_marker_path, zone_name):
+		return null
 	return marker

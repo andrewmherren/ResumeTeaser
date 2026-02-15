@@ -27,12 +27,9 @@ var debug_raycast_marker: Node3D
 var debug_zone_meshes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
-	if scene_camera == null:
-		push_error("3DScene: scene_camera export not set")
-	if mouse_target_marker == null:
-		push_error("3DScene: mouse_target_marker export not set")
-	if display_board_viewport == null:
-		push_warning("3DScene: display_board_viewport export not set; board updates will be ignored")
+	ValidationHelper.assert_required(scene_camera, "scene_camera export not set", "3DScene")
+	ValidationHelper.assert_required(mouse_target_marker, "mouse_target_marker export not set", "3DScene")
+	ValidationHelper.assert_optional(display_board_viewport, "display_board_viewport export not set; board updates will be ignored", "3DScene")
 	
 	if mouse_target_marker != null:
 		target_plane_origin = mouse_target_marker.global_position

@@ -6,12 +6,10 @@ class_name BoardContentAction
 
 func execute(context: Dictionary) -> void:
 	var display_board = context.get("display_board_viewport")
-	if display_board == null:
-		push_error("BoardContentAction: display_board_viewport not provided in context")
+	if not ValidationHelper.assert_required(display_board, "display_board_viewport not provided in context", "BoardContentAction"):
 		return
 	
-	if content_panel_name.is_empty():
-		push_warning("BoardContentAction: content_panel_name is empty")
+	if not ValidationHelper.assert_optional(content_panel_name, "content_panel_name is empty", "BoardContentAction"):
 		return
 	
 	display_board.show_content(content_panel_name)

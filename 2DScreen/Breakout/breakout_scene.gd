@@ -8,12 +8,13 @@ extends ViewportInputHandler
 @export var playfield: Node
 
 func _ready() -> void:
+	if not ValidationHelper.assert_required(playfield, "playfield export not set", "Breakout"):
+		return
+	
 	if playfield != null and primary_screen != null:
 		playfield.primary_screen = primary_screen
-	elif playfield == null:
-		push_error("Breakout: playfield export not set")
-	elif primary_screen == null:
-		push_warning("Breakout: primary_screen export not set")
+	else:
+		ValidationHelper.assert_optional(primary_screen, "primary_screen export not set", "Breakout")
 
 	_bind_primary_screen()
 

@@ -36,7 +36,9 @@ func _ready():
 	_setup_ik_target(right_leg_ik, right_leg_ik_target, "RightLeg")
 
 func _setup_ik_target(ik: TwoBoneIK3D, target_marker: Marker3D, label: String) -> void:
-	if ik == null or target_marker == null:
+	if not ValidationHelper.assert_optional(ik, "IK has no settings configured", "Character"):
+		return
+	if not ValidationHelper.assert_optional(target_marker, "%s target marker not found" % label, "Character"):
 		return
 	if ik.setting_count < 1:
 		push_error("Character: %s IK has no settings configured" % label)

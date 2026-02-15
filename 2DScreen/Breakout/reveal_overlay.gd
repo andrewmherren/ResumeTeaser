@@ -1,5 +1,7 @@
 extends Control
 
+class_name RevealOverlay
+
 @export var overlay_color: Color = Color(0, 0, 0, 0.85)
 @export var reveal_duration: float = 0.25
 @export var overlay_y_offset: float = 5.0
