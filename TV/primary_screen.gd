@@ -8,6 +8,15 @@ enum ActiveScene {
 
 signal scene_changed(scene: ActiveScene)
 
+## Internal class to hold scene configuration
+class SceneConfig:
+	var texture_rect: TextureRect
+	var shader_material: ShaderMaterial
+	
+	func _init(rect: TextureRect, material: ShaderMaterial) -> void:
+		texture_rect = rect
+		shader_material = material
+
 @export var screen_2d_texture_rect: TextureRect
 @export var screen_3d_texture_rect: TextureRect
 @export var screen_breakout_texture_rect: TextureRect
@@ -21,9 +30,7 @@ var viewport_size: Vector2i
 var current_scene: ActiveScene = ActiveScene.SCENE_2D
 var last_viewport_pos: Vector2 # Store last position for click handling
 var is_transitioning: bool = false # Prevent overlapping transitions
-var shader_material_2d: ShaderMaterial
-var shader_material_3d: ShaderMaterial
-var shader_material_breakout: ShaderMaterial
+var scenes: Dictionary = {} # Maps ActiveScene enum -> SceneConfig
 var _is_debug: bool = OS.has_feature("debug")
 
 func _ready() -> void:
@@ -32,21 +39,24 @@ func _ready() -> void:
 	if scene_3d_viewport != null:
 		viewport_size = scene_3d_viewport.size
 	
-	# Get shader materials for fade control
+	# Initialize scene registry
 	if screen_2d_texture_rect != null:
-		shader_material_2d = screen_2d_texture_rect.material as ShaderMaterial
-	if screen_3d_texture_rect != null:
-		shader_material_3d = screen_3d_texture_rect.material as ShaderMaterial
-	if screen_breakout_texture_rect != null:
-		shader_material_breakout = screen_breakout_texture_rect.material as ShaderMaterial
+		var material_2d = screen_2d_texture_rect.material as ShaderMaterial
+		scenes[ActiveScene.SCENE_2D] = SceneConfig.new(screen_2d_texture_rect, material_2d)
+		if material_2d:
+			material_2d.set_shader_parameter("fade", 0.0)
 	
-	# Ensure all scenes start fully visible
-	if shader_material_2d:
-		shader_material_2d.set_shader_parameter("fade", 0.0)
-	if shader_material_3d:
-		shader_material_3d.set_shader_parameter("fade", 0.0)
-	if shader_material_breakout:
-		shader_material_breakout.set_shader_parameter("fade", 0.0)
+	if screen_3d_texture_rect != null:
+		var material_3d = screen_3d_texture_rect.material as ShaderMaterial
+		scenes[ActiveScene.SCENE_3D] = SceneConfig.new(screen_3d_texture_rect, material_3d)
+		if material_3d:
+			material_3d.set_shader_parameter("fade", 0.0)
+	
+	if screen_breakout_texture_rect != null:
+		var material_breakout = screen_breakout_texture_rect.material as ShaderMaterial
+		scenes[ActiveScene.SCENE_BREAKOUT] = SceneConfig.new(screen_breakout_texture_rect, material_breakout)
+		if material_breakout:
+			material_breakout.set_shader_parameter("fade", 0.0)
 	
 	# Wire Breakout's primary_screen export (Breakout root script wires to playfield)
 	if scene_breakout_viewport != null:
@@ -82,17 +92,16 @@ func switch_to_scene(scene: ActiveScene, fade_duration: float = -1.0) -> void:
 	
 	# Instant switch if no fade requested
 	if fade_duration == 0.0:
-		if screen_2d_texture_rect != null:
-			screen_2d_texture_rect.visible = (scene == ActiveScene.SCENE_2D)
-		if screen_3d_texture_rect != null:
-			screen_3d_texture_rect.visible = (scene == ActiveScene.SCENE_3D)
-		if screen_breakout_texture_rect != null:
-			screen_breakout_texture_rect.visible = (scene == ActiveScene.SCENE_BREAKOUT)
+		# Hide all scenes
+		for scene_key in scenes:
+			var config: SceneConfig = scenes[scene_key]
+			if config.texture_rect != null:
+				config.texture_rect.visible = (scene_key == scene)
 		
 		current_scene = scene
 		scene_changed.emit(scene)
 		if _is_debug:
-			var scene_name = "2D" if scene == ActiveScene.SCENE_2D else "3D" if scene == ActiveScene.SCENE_3D else "BREAKOUT"
+			var scene_name = _get_scene_name(scene)
 			print("Switched to scene: ", scene_name)
 		return
 	
@@ -100,52 +109,38 @@ func switch_to_scene(scene: ActiveScene, fade_duration: float = -1.0) -> void:
 	if is_transitioning:
 		return
 	
-	is_transitioning = true
-	
-	# Get the materials for current and target scenes
-	var current_material: ShaderMaterial = null
-	var target_material: ShaderMaterial = null
-	var target_texture_rect: TextureRect = null
-	
-	if current_scene == ActiveScene.SCENE_2D:
-		current_material = shader_material_2d
-		target_material = shader_material_3d if scene == ActiveScene.SCENE_3D else shader_material_breakout
-		target_texture_rect = screen_3d_texture_rect if scene == ActiveScene.SCENE_3D else screen_breakout_texture_rect
-	elif current_scene == ActiveScene.SCENE_3D:
-		current_material = shader_material_3d
-		target_material = shader_material_2d if scene == ActiveScene.SCENE_2D else shader_material_breakout
-		target_texture_rect = screen_2d_texture_rect if scene == ActiveScene.SCENE_2D else screen_breakout_texture_rect
-	else: # current_scene == SCENE_BREAKOUT
-		current_material = shader_material_breakout
-		target_material = shader_material_2d if scene == ActiveScene.SCENE_2D else shader_material_3d
-		target_texture_rect = screen_2d_texture_rect if scene == ActiveScene.SCENE_2D else screen_3d_texture_rect
-	
-	if current_material == null or target_material == null:
-		push_warning("Shader materials not found, falling back to instant switch")
-		is_transitioning = false
+	# Validate scene configs exist
+	if not scenes.has(current_scene) or not scenes.has(scene):
+		push_warning("Scene configuration not found, falling back to instant switch")
 		switch_to_scene(scene, 0.0) # Recursive call with no fade
 		return
+	
+	var current_config: SceneConfig = scenes[current_scene]
+	var target_config: SceneConfig = scenes[scene]
+	
+	if current_config.shader_material == null or target_config.shader_material == null:
+		push_warning("Shader materials not found, falling back to instant switch")
+		switch_to_scene(scene, 0.0) # Recursive call with no fade
+		return
+	
+	is_transitioning = true
 	
 	# Phase 1: Fade current scene to black
 	var fade_out_tween = create_tween()
 	fade_out_tween.tween_method(
-		func(value: float): current_material.set_shader_parameter("fade", value),
+		func(value: float): current_config.shader_material.set_shader_parameter("fade", value),
 		0.0, 1.0, fade_duration
 	)
 	await fade_out_tween.finished
 	
 	# Phase 2: Switch scenes (invisible to user since faded to black)
-	if target_texture_rect != null:
-		target_texture_rect.visible = true
-		target_material.set_shader_parameter("fade", 1.0) # Start target faded out
+	if target_config.texture_rect != null:
+		target_config.texture_rect.visible = true
+		target_config.shader_material.set_shader_parameter("fade", 1.0) # Start target faded out
 	
 	# Hide the old scene
-	if current_scene == ActiveScene.SCENE_2D and screen_2d_texture_rect != null:
-		screen_2d_texture_rect.visible = false
-	elif current_scene == ActiveScene.SCENE_3D and screen_3d_texture_rect != null:
-		screen_3d_texture_rect.visible = false
-	elif current_scene == ActiveScene.SCENE_BREAKOUT and screen_breakout_texture_rect != null:
-		screen_breakout_texture_rect.visible = false
+	if current_config.texture_rect != null:
+		current_config.texture_rect.visible = false
 	
 	# Update current scene
 	current_scene = scene
@@ -154,18 +149,30 @@ func switch_to_scene(scene: ActiveScene, fade_duration: float = -1.0) -> void:
 	# Phase 3: Fade new scene from black
 	var fade_in_tween = create_tween()
 	fade_in_tween.tween_method(
-		func(value: float): target_material.set_shader_parameter("fade", value),
+		func(value: float): target_config.shader_material.set_shader_parameter("fade", value),
 		1.0, 0.0, fade_duration
 	)
 	await fade_in_tween.finished
 	
 	# Reset source scene fade for next transition
-	current_material.set_shader_parameter("fade", 0.0)
+	current_config.shader_material.set_shader_parameter("fade", 0.0)
 	
 	is_transitioning = false
 	if _is_debug:
-		var scene_name = "2D" if scene == ActiveScene.SCENE_2D else "3D" if scene == ActiveScene.SCENE_3D else "BREAKOUT"
+		var scene_name = _get_scene_name(scene)
 		print("Faded to scene: ", scene_name)
+
+func _get_scene_name(scene: ActiveScene) -> String:
+	"""Helper to convert scene enum to readable name"""
+	match scene:
+		ActiveScene.SCENE_2D:
+			return "2D"
+		ActiveScene.SCENE_3D:
+			return "3D"
+		ActiveScene.SCENE_BREAKOUT:
+			return "BREAKOUT"
+		_:
+			return "UNKNOWN"
 
 func handle_mouse_input(mouse_pos: Vector2) -> void:
 	"""Handle mouse position updates from parent and route to active scene"""
