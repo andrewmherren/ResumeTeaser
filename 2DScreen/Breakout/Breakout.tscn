@@ -13,75 +13,82 @@ metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_vie5l"]
 script = ExtResource("3_7nlhk")
-word = "ARCHITECT"
-reveal_word = "ARCHITECT"
+word = "COMPLEXITY"
+reveal_word = "SIMPLICITY"
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_5dsg2"]
 script = ExtResource("3_7nlhk")
-word = "AWS"
-reveal_word = "AWS"
-metadata/_custom_type_script = "uid://jqna8lgqc5ip"
-
-[sub_resource type="Resource" id="Resource_op00w"]
-script = ExtResource("3_7nlhk")
-word = "SCALE"
-reveal_word = "SCALE"
+word = "SILOS"
+reveal_word = "SYSTEMS"
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_dn6k6"]
 script = ExtResource("3_7nlhk")
-word = "PRAGMATIST"
-reveal_word = "PRAGMATIST"
-row = 1
+word = "CHAOS"
+reveal_word = "SIGNAL"
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_0qjvt"]
 script = ExtResource("3_7nlhk")
-word = "GENERALIST"
-reveal_word = "GENERALIST"
+word = "MANUAL"
+reveal_word = "AUTOMATE"
 row = 1
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_jf1co"]
 script = ExtResource("3_7nlhk")
-word = "BUILDER"
-reveal_word = "BUILDER"
+word = "GUESSING"
+reveal_word = "MODELS"
 row = 1
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_o5gea"]
 script = ExtResource("3_7nlhk")
-word = "MENTOR"
-reveal_word = "MENTOR"
+word = "NOISE"
+reveal_word = "INSIGHT"
 row = 1
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_nw8o6"]
 script = ExtResource("3_7nlhk")
-word = "LEADER"
-reveal_word = "LEADER"
-row = 2
+word = "SLOW"
+reveal_word = "FAST"
+row = 1
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_tsdqm"]
 script = ExtResource("3_7nlhk")
-word = "COMPLEX"
-reveal_word = "SIMPLE"
-row = 2
+word = "DRIFT"
+reveal_word = "ALIGN"
+row = 1
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_qa5th"]
 script = ExtResource("3_7nlhk")
-word = "HARD"
-reveal_word = "EASY"
+word = "REWORK"
+reveal_word = "LEVERAGE"
 row = 2
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
 [sub_resource type="Resource" id="Resource_ns3kr"]
 script = ExtResource("3_7nlhk")
-word = "START"
-reveal_word = "END"
+word = "FIRE"
+reveal_word = "CALM"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_dqvks"]
+script = ExtResource("3_7nlhk")
+word = "SCALE"
+reveal_word = "SYSTEMS"
+row = 2
+metadata/_custom_type_script = "uid://jqna8lgqc5ip"
+
+[sub_resource type="Resource" id="Resource_0a53m"]
+script = ExtResource("3_7nlhk")
+word = "RISK"
+reveal_word = "CONFIDENCE"
 row = 2
 metadata/_custom_type_script = "uid://jqna8lgqc5ip"
 
@@ -102,10 +109,10 @@ ball_speed = 300.0
 paddle_width = 64.0
 paddle_y = 415.0
 respawn_delay = 1.0
-brick_top_padding = 60.0
+brick_top_padding = 70.0
 brick_text_padding = Vector2(8, 2)
 brick_gap = 2.0
-bricks_data = Array[ExtResource("3_7nlhk")]([SubResource("Resource_7nlhk"), SubResource("Resource_vie5l"), SubResource("Resource_5dsg2"), SubResource("Resource_op00w"), SubResource("Resource_dn6k6"), SubResource("Resource_0qjvt"), SubResource("Resource_jf1co"), SubResource("Resource_o5gea"), SubResource("Resource_nw8o6"), SubResource("Resource_tsdqm"), SubResource("Resource_qa5th"), SubResource("Resource_ns3kr")])
+bricks_data = Array[ExtResource("3_7nlhk")]([SubResource("Resource_7nlhk"), SubResource("Resource_vie5l"), SubResource("Resource_5dsg2"), SubResource("Resource_dn6k6"), SubResource("Resource_0qjvt"), SubResource("Resource_jf1co"), SubResource("Resource_o5gea"), SubResource("Resource_nw8o6"), SubResource("Resource_tsdqm"), SubResource("Resource_qa5th"), SubResource("Resource_ns3kr"), SubResource("Resource_dqvks"), SubResource("Resource_0a53m")])
 ball = NodePath("Ball")
 paddle = NodePath("Paddle")
 bricks_root = NodePath("Bricks")
