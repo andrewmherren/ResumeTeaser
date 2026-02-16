@@ -175,7 +175,7 @@ func _get_scene_name(scene: ActiveScene) -> String:
 		_:
 			return "UNKNOWN"
 
-func handle_mouse_input(mouse_pos: Vector2) -> void:
+func handle_mouse_input(mouse_pos: Vector2, is_touch: bool = false) -> void:
 	"""Handle mouse position updates from parent and route to active scene"""
 	if texture_rect_global_rect.size.x <= 0.0 or texture_rect_global_rect.size.y <= 0.0:
 		return
@@ -203,12 +203,12 @@ func handle_mouse_input(mouse_pos: Vector2) -> void:
 	match current_scene:
 		ActiveScene.SCENE_3D:
 			if scene_3d_viewport != null:
-				scene_3d_viewport.handle_mouse_input(viewport_pos)
+				scene_3d_viewport.handle_mouse_input(viewport_pos, is_touch)
 		ActiveScene.SCENE_BREAKOUT:
 			if scene_breakout_viewport != null:
-				scene_breakout_viewport.handle_mouse_input(viewport_pos)
+				scene_breakout_viewport.handle_mouse_input(viewport_pos, is_touch)
 
-func handle_mouse_click(mouse_pos: Vector2) -> void:
+func handle_mouse_click(mouse_pos: Vector2, is_touch: bool = false) -> void:
 	"""Handle click events and route to the active scene"""
 	# Use stored last_viewport_pos for consistency with mouse tracking
 	var click_pos = last_viewport_pos if last_viewport_pos != Vector2.ZERO else mouse_pos
@@ -216,7 +216,7 @@ func handle_mouse_click(mouse_pos: Vector2) -> void:
 	match current_scene:
 		ActiveScene.SCENE_3D:
 			if scene_3d_viewport != null:
-				scene_3d_viewport.handle_mouse_click(click_pos)
+				scene_3d_viewport.handle_mouse_click(click_pos, is_touch)
 		ActiveScene.SCENE_BREAKOUT:
 			if scene_breakout_viewport != null:
-				scene_breakout_viewport.handle_mouse_click(click_pos)
+				scene_breakout_viewport.handle_mouse_click(click_pos, is_touch)

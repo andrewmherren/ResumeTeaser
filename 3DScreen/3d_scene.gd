@@ -25,6 +25,8 @@ var lerp_target_transform: Transform3D
 var is_at_target: bool = true # Whether point_at_marker has reached its target
 var debug_raycast_marker: Node3D
 var debug_zone_meshes: Array[MeshInstance3D] = []
+var touch_lock_active: bool = false
+var touch_locked_zone: Zone = null
 
 func _ready() -> void:
 	ValidationHelper.assert_required(scene_camera, "scene_camera export not set", "3DScene")
@@ -85,13 +87,23 @@ func _viewport_to_world(viewport_pos: Vector2) -> Vector3:
 ##
 ## Mouse movement handling
 ##
-func handle_mouse_input(viewport_pos: Vector2) -> void:
+func handle_mouse_input(viewport_pos: Vector2, is_touch: bool = false) -> void:
 	"""Main entry point for mouse viewport position updates"""
 	if scene_camera == null or mouse_target_marker == null:
 		return
+
+	if touch_lock_active and not is_touch:
+		# Mouse input overrides touch lock.
+		touch_lock_active = false
+		touch_locked_zone = null
 	
 	last_mouse_viewport_pos = viewport_pos
-	
+
+	if touch_lock_active:
+		_update_zone_and_arm_marker(viewport_pos)
+		_update_head_target_marker(viewport_pos)
+		return
+
 	_update_zone_and_arm_marker(viewport_pos)
 	_update_head_target_marker(viewport_pos)
 
@@ -166,9 +178,21 @@ func _update_head_target_marker(viewport_pos: Vector2) -> void:
 ##
 ## Mouse click handling
 ##
-func handle_mouse_click(viewport_pos: Vector2) -> void:
+func handle_mouse_click(viewport_pos: Vector2, is_touch: bool = false) -> void:
 	"""Handle click events in zones"""
 	var clicked_zone = _find_zone_for_viewport_pos(viewport_pos)
+	if is_touch:
+		touch_locked_zone = clicked_zone
+		touch_lock_active = (clicked_zone != null)
+		if clicked_zone != null:
+			_update_zone_and_arm_marker(viewport_pos)
+			_update_head_target_marker(viewport_pos)
+		else:
+			current_zone = null
+			is_at_target = true
+			lerp_progress = 0.0
+			lerp_target_transform = Transform3D()
+			lerp_start_transform = Transform3D()
 	if clicked_zone != null:
 		if _is_debug:
 			var action_name = clicked_zone.action.get_script().resource_path.get_file() if clicked_zone.action else "None"

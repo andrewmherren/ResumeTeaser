@@ -14,8 +14,16 @@ var main_viewport_size: Vector2
 var last_scaled_mouse_pos: Vector2 # Store for click handling
 var js_mouse_override: Vector2 = Vector2(-1, -1) # Mouse position from JavaScript
 var js_mouse_override_set: bool = false # Track whether JS has provided a position
+var last_touch_viewport_pos: Vector2 = Vector2.ZERO
+var last_mouse_viewport_pos: Vector2 = Vector2.ZERO
+var input_source: int = 0
 var screen_shader_material: ShaderMaterial # TV screen shader material
 var tv_powered_up: bool = false # Track if TV has already powered up
+
+enum InputSource {
+	MOUSE,
+	TOUCH
+}
 
 func _ready() -> void:
 	main_viewport = get_viewport()
@@ -40,8 +48,32 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	"""Handle mouse click events and pass to primary screen"""
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		input_source = InputSource.MOUSE
 		if primary_scene != null:
-			primary_scene.handle_mouse_click(last_scaled_mouse_pos)
+			primary_scene.handle_mouse_click(last_scaled_mouse_pos, false)
+		return
+
+	# Touch support (mobile/web): map touch to screen coords and forward click
+	if event is InputEventScreenTouch:
+		input_source = InputSource.TOUCH
+		last_touch_viewport_pos = event.position
+		if primary_scene == null:
+			return
+		var scaled_touch_pos = _map_viewport_pos_to_primary(event.position)
+		last_scaled_mouse_pos = scaled_touch_pos
+		primary_scene.handle_mouse_input(scaled_touch_pos, true)
+		if event.pressed:
+			primary_scene.handle_mouse_click(scaled_touch_pos, true)
+		return
+
+	if event is InputEventScreenDrag:
+		input_source = InputSource.TOUCH
+		last_touch_viewport_pos = event.position
+		if primary_scene == null:
+			return
+		var scaled_drag_pos = _map_viewport_pos_to_primary(event.position)
+		last_scaled_mouse_pos = scaled_drag_pos
+		primary_scene.handle_mouse_input(scaled_drag_pos, true)
 
 func _process(_delta: float) -> void:
 	if primary_scene == null:
@@ -49,12 +81,18 @@ func _process(_delta: float) -> void:
 	
 	var raw_mouse_pos: Vector2
 	
+	# Use touch position if touch was the last active input source
+	if input_source == InputSource.TOUCH:
+		raw_mouse_pos = last_touch_viewport_pos
 	# Use JavaScript mouse override if available (web builds with page-level tracking)
-	if js_mouse_override_set:
+	elif js_mouse_override_set:
 		raw_mouse_pos = js_mouse_override
 	else:
 		# Get mouse position in the main viewport (1440x1200 or whatever window size)
 		raw_mouse_pos = main_viewport.get_mouse_position()
+		if raw_mouse_pos != last_mouse_viewport_pos:
+			input_source = InputSource.MOUSE
+			last_mouse_viewport_pos = raw_mouse_pos
 	
 	# Clamp mouse to viewport bounds (allows mouse anywhere on monitor to map to window)
 	var mouse_pos = Vector2(
@@ -62,6 +100,16 @@ func _process(_delta: float) -> void:
 		clamp(raw_mouse_pos.y, 0.0, main_viewport_size.y)
 	)
 	
+	var scaled_mouse_pos = _map_viewport_pos_to_primary(mouse_pos)
+	
+	# Store for click handling
+	last_scaled_mouse_pos = scaled_mouse_pos
+
+	# Pass the mapped position to primary_scene
+	primary_scene.handle_mouse_input(scaled_mouse_pos, input_source == InputSource.TOUCH)
+
+func _map_viewport_pos_to_primary(mouse_pos: Vector2) -> Vector2:
+	"""Map a main viewport position to PrimaryScene viewport coordinates."""
 	# Raycast from camera to the TV screen to get UV coordinates
 	var screen_uv = _raycast_to_screen(mouse_pos)
 	
@@ -74,16 +122,10 @@ func _process(_delta: float) -> void:
 		)
 
 	var primary_scene_size = primary_scene.size
-	var scaled_mouse_pos = Vector2(
+	return Vector2(
 		screen_uv.x * primary_scene_size.x,
 		screen_uv.y * primary_scene_size.y
 	)
-	
-	# Store for click handling
-	last_scaled_mouse_pos = scaled_mouse_pos
-
-	# Pass the mapped position to primary_scene
-	primary_scene.handle_mouse_input(scaled_mouse_pos)
 
 func _raycast_to_screen(mouse_pos: Vector2) -> Variant:
 	"""Raycast from main camera through mouse position to TV screen collision.
@@ -186,6 +228,7 @@ func _on_js_mouse_position(args: Array) -> void:
 		
 		js_mouse_override = Vector2(x, y)
 		js_mouse_override_set = true
+		input_source = InputSource.MOUSE
 	else:
 		push_warning("MouseTracking: JS callback received no args.")
 

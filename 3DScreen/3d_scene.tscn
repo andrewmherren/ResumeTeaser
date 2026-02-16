@@ -314,7 +314,6 @@ js_bridge = NodePath("JSEventBridge")
 point_at_marker = NodePath("PointAtTarget")
 default_pointer_target = NodePath("Markers/DefaultMarker")
 zones_config = Array[ExtResource("2_d478p")]([SubResource("Resource_emcy1"), SubResource("Resource_d478p"), SubResource("Resource_6bhet"), SubResource("Resource_7oyp0"), SubResource("Resource_ebsd4"), SubResource("Resource_3y3r0")])
-debug_zone_visualization = false
 
 [node name="JSEventBridge" parent="." unique_id=1406526598 instance=ExtResource("5_ebsd4")]
 

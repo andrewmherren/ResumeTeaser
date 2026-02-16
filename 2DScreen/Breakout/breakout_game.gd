@@ -376,11 +376,11 @@ func set_active(active: bool) -> void:
 		if current_state != GameState.WON:
 			_transition_state(GameState.IDLE)
 
-func handle_mouse_input(viewport_pos: Vector2) -> void:
+func handle_mouse_input(viewport_pos: Vector2, is_touch: bool = false) -> void:
 	"""Receive mouse position updates from primary_scene"""
 	last_mouse_viewport_pos = viewport_pos
 
-func handle_mouse_click(viewport_pos: Vector2) -> void:
+func handle_mouse_click(viewport_pos: Vector2, is_touch: bool = false) -> void:
 	"""Handle click events (for Continue button interaction)"""
 	if continue_button.visible and Rect2(continue_button.position, continue_button.size).has_point(viewport_pos):
 		_on_replay_pressed()

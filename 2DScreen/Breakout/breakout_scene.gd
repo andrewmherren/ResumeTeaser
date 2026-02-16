@@ -26,15 +26,15 @@ func _ready() -> void:
 		if current_scene != null:
 			_on_scene_changed(current_scene)
 
-func handle_mouse_input(viewport_pos: Vector2) -> void:
+func handle_mouse_input(viewport_pos: Vector2, is_touch: bool = false) -> void:
 	"""Forward mouse position updates from primary_scene to playfield"""
 	if playfield != null:
-		playfield.handle_mouse_input(viewport_pos)
+		playfield.handle_mouse_input(viewport_pos, is_touch)
 
-func handle_mouse_click(viewport_pos: Vector2) -> void:
+func handle_mouse_click(viewport_pos: Vector2, is_touch: bool = false) -> void:
 	"""Forward click events from primary_scene to playfield"""
 	if playfield != null:
-		playfield.handle_mouse_click(viewport_pos)
+		playfield.handle_mouse_click(viewport_pos, is_touch)
 
 func _on_scene_changed(scene: int) -> void:
 	var is_active = false
